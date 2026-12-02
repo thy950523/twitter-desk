@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intelligence · 12.2 · 晚报</title>
+<style>
+/* ============================================================
+   Personal Intelligence Briefing
+   视觉世界：情报分析员的软木板
+   信息不是列表，是被钉住的、有重叠的、被批注过的物件
+   —— 视觉锚点来自数据本身，不是配图
+   ============================================================ */
+
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;600;900&display=swap");
+
+:root{
+  --board:#C4B49A;
+  --board-hi:#D6C9B0;
+  --board-lo:#AC9A7C;
+  --paper:#FCFBF7;
+  --paper-warm:#F7F2E5;
+  --paper-aged:#EFE8D5;
+  --ink:#191917;
+  --ink-2:#44433F;
+  --ink-3:#78766D;
+  --moss:#556B4C;
+  --moss-bright:#7D9468;
+  --rust:#B04A2E;
+  --amber:#D9A441;
+  --tape:rgba(255,253,246,.5);
+  --serif:"Fraunces","Noto Serif SC","Songti SC",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",sans-serif;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:
+    radial-gradient(ellipse 110% 70% at 15% -5%, var(--board-hi), transparent 55%),
+    radial-gradient(ellipse 90% 80% at 90% 105%, var(--board-lo), transparent 50%),
+    var(--board);
+  background-attachment:fixed;
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.72;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(0,0,0,.07) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 70% 60%, rgba(0,0,0,.05) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 40% 80%, rgba(255,255,255,.09) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 90% 20%, rgba(255,255,255,.07) 0 1px, transparent 1.5px);
+  background-size:6px 6px,9px 9px,11px 11px,7px 7px;
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse at center, transparent 35%, rgba(70,50,20,.22) 100%);
+}
+
+.wrap{position:relative;z-index:1;max-width:1520px;margin:0 auto;padding:40px 34px 48px;
+  min-height:100vh;display:flex;flex-direction:column}
+.grid,.notes-strip,.lead,.batches,.masthead{flex:0 0 auto}
+.desk-foot{margin-top:auto}
+
+/* ---------- 名牌 ---------- */
+
+.masthead{
+  display:flex;align-items:flex-end;gap:26px;flex-wrap:wrap;
+  margin-bottom:34px;padding-bottom:20px;
+  border-bottom:2px solid rgba(25,25,23,.2);
+}
+.mast-name{font-family:var(--serif);font-size:42px;font-weight:900;line-height:.92;
+  letter-spacing:-.035em;color:var(--ink)}
+.mast-sub{font-family:var(--mono);font-size:10px;letter-spacing:.16em;
+  color:rgba(25,25,23,.55);margin-top:8px}
+.mast-date{margin-left:auto;text-align:right;font-family:var(--serif);font-weight:600;line-height:1}
+.mast-date .d{font-size:34px;letter-spacing:-.02em}
+.mast-date .w{font-family:var(--mono);font-size:10px;letter-spacing:.14em;
+  color:rgba(25,25,23,.6);margin-top:6px}
+
+/* ---------- 批次夹子 ---------- */
+
+.batches{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:40px}
+.batches-label{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;
+  color:rgba(25,25,23,.45);margin-right:4px}
+.batch{
+  position:relative;padding:7px 15px 8px;
+  background:var(--paper-warm);
+  border:1px solid rgba(25,25,23,.14);
+  box-shadow:0 2px 0 rgba(0,0,0,.07), 0 1px 3px rgba(0,0,0,.05);
+  font-family:var(--mono);font-size:11.5px;color:var(--ink-2);
+  cursor:pointer;transition:transform .15s, box-shadow .15s;
+}
+.batch::before{
+  content:"";position:absolute;top:-4px;left:50%;transform:translateX(-50%) rotate(-1deg);
+  width:20px;height:7px;background:var(--tape);box-shadow:0 1px 1px rgba(0,0,0,.06);
+}
+.batch:hover{transform:translateY(-2px);box-shadow:0 4px 0 rgba(0,0,0,.09), 0 3px 8px rgba(0,0,0,.07)}
+.batch.on{background:var(--ink);color:var(--paper);border-color:var(--ink);transform:translateY(-2px)}
+.batch.on::before{background:rgba(217,164,65,.75)}
+
+/* ---------- 头条：钉住的大卡 ---------- */
+
+.lead{
+  position:relative;
+  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+  background:var(--paper);
+  box-shadow:0 1px 0 rgba(0,0,0,.05), 0 10px 30px rgba(60,40,10,.16), 0 3px 8px rgba(60,40,10,.08);
+  margin-bottom:22px;
+  transform:rotate(-.3deg);
+}
+.lead::before{
+  content:"";position:absolute;top:-13px;left:34px;
+  width:92px;height:25px;background:var(--tape);
+  box-shadow:0 2px 4px rgba(0,0,0,.09);transform:rotate(-2.5deg);z-index:3;
+}
+.lead::after{
+  content:"";position:absolute;bottom:-12px;right:48px;
+  width:70px;height:22px;background:var(--tape);
+  box-shadow:0 2px 3px rgba(0,0,0,.07);transform:rotate(1.8deg);z-index:3;
+}
+
+/* 头条左侧：数据可视化面板 */
+.lead-viz{
+  position:relative;padding:30px 30px 26px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.5), transparent 40%),
+    var(--paper-warm);
+  border-right:1px solid rgba(25,25,23,.1);
+  display:flex;flex-direction:column;gap:16px;
+}
+.viz-kicker{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:var(--ink-3)}
+
+.viz-score{
+  display:flex;align-items:flex-end;gap:10px;
+  font-family:var(--serif);line-height:.85;
+}
+.viz-score .n{font-size:88px;font-weight:900;letter-spacing:-.05em;color:var(--ink)}
+.viz-score .of{font-family:var(--mono);font-size:11px;color:var(--ink-3);padding-bottom:10px}
+
+.viz-bar{
+  position:relative;height:8px;background:rgba(25,25,23,.1);overflow:hidden;
+}
+.viz-bar i{position:absolute;inset:0;width:92%;background:var(--moss);display:block}
+.viz-bar::after{
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg, transparent 0 9%, rgba(25,25,23,.12) 9% 10%);
+}
+
+.viz-row{display:flex;justify-content:space-between;align-items:baseline;
+  padding-top:9px;border-top:1px solid rgba(25,25,23,.1);font-size:12px;color:var(--ink-3)}
+.viz-row b{font-family:var(--mono);font-size:15px;color:var(--ink);font-weight:500}
+
+/* 迷你趋势：用条形模拟互动分布 */
+.spark{display:flex;align-items:flex-end;gap:3px;height:44px;margin-top:2px}
+.spark i{flex:1;background:rgba(85,107,76,.35);display:block;min-height:3px}
+.spark i.hi{background:var(--moss)}
+
+.lead-body{padding:34px 36px 30px;display:flex;flex-direction:column;gap:13px}
+.lead-eyebrow{display:flex;align-items:center;gap:12px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--ink-3)}
+.lead-eyebrow .rule{flex:1;height:1px;background:rgba(25,25,23,.14)}
+.lead-title{
+  font-family:var(--serif);font-size:clamp(28px,3vw,40px);font-weight:900;
+  line-height:1.16;letter-spacing:-.028em;margin:0;color:var(--ink);
+}
+.lead-sum{font-size:15px;line-height:1.88;color:var(--ink-2);margin:0;max-width:33em}
+.lead-foot{
+  margin-top:auto;padding-top:16px;border-top:1px solid rgba(25,25,23,.12);
+  display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;
+  font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+}
+.lead-foot b{color:var(--ink);font-weight:500}
+.lead-open{margin-left:auto;font-family:var(--sans);font-size:12.5px;font-weight:600;
+  color:var(--moss);cursor:pointer;border-bottom:1.5px solid var(--moss);padding-bottom:1px}
+
+/* ---------- 主体网格：不对称 ---------- */
+
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:24px 20px;align-items:start;margin-bottom:8px}
+
+.card{
+  position:relative;background:var(--paper);cursor:pointer;
+  box-shadow:0 1px 0 rgba(0,0,0,.05), 0 7px 20px rgba(60,40,10,.13), 0 2px 4px rgba(60,40,10,.06);
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+.card:hover{
+  transform:translateY(-5px) rotate(0deg) !important;
+  box-shadow:0 2px 0 rgba(0,0,0,.05), 0 16px 38px rgba(60,40,10,.2), 0 5px 10px rgba(60,40,10,.09);
+}
+.card::before{
+  content:"";position:absolute;top:-9px;left:50%;z-index:2;
+  width:52px;height:17px;background:var(--tape);
+  box-shadow:0 1px 3px rgba(0,0,0,.07);
+}
+.card:nth-child(2n)::before{transform:translateX(-50%) rotate(2.2deg)}
+.card:nth-child(3n)::before{transform:translateX(-50%) rotate(-2.8deg);left:38%}
+.card:nth-child(5n)::before{transform:translateX(-50%) rotate(1.4deg);left:64%}
+
+/* 尺寸分级：8+4、6+6、4+4 各成一行，最小 4 栏（≈1/3 宽），不再出现 3 栏窄卡 */
+.card.s-a{grid-column:span 8;transform:rotate(.35deg)}
+.card.s-b{grid-column:span 4;transform:rotate(-.45deg)}
+.card.s-c{grid-column:span 6;transform:rotate(.28deg)}
+.card.s-d{grid-column:span 6;transform:rotate(-.32deg)}
+.card.s-e{grid-column:span 4;transform:rotate(.4deg)}
+.card.s-f{grid-column:span 4;transform:rotate(-.5deg)}
+.card.s-g{grid-column:span 4;transform:rotate(.45deg)}
+.card.s-h{grid-column:span 4;transform:rotate(-.28deg)}
+.card.s-i{grid-column:span 4;transform:rotate(.32deg)}
+
+.card-body{padding:22px 22px 20px}
+.card.s-f .card-body,.card.s-g .card-body,.card.s-h .card-body,.card.s-i .card-body{padding:20px 20px 18px}
+
+.card-meta{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 9px;margin-bottom:8px;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;color:var(--ink-3)}
+.card-score{font-weight:500;color:var(--moss)}
+.card-cat{color:var(--ink-2)}
+.card-author{
+  color:var(--moss);font-weight:600;font-size:12.5px;letter-spacing:0;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.card-author::before{content:"· ";color:var(--ink-3);font-weight:400}
+.card-time{margin-left:auto;white-space:nowrap}
+.lead-by{
+  font-family:var(--mono);font-size:11px;letter-spacing:.03em;color:var(--ink-2);
+  font-weight:500;white-space:nowrap;
+}
+
+.card-title{font-family:var(--serif);font-weight:600;line-height:1.34;
+  letter-spacing:-.014em;margin:0 0 8px;color:var(--ink)}
+.card.s-a .card-title{font-size:23px}
+.card.s-b .card-title{font-size:19px}
+.card.s-c .card-title{font-size:19px}
+.card.s-d .card-title{font-size:17.5px}
+.card.s-e .card-title{font-size:16px}
+.card.s-f .card-title{font-size:16px}
+.card.s-g .card-title,.card.s-h .card-title{font-size:14.5px}
+.card.s-i .card-title{font-size:14.5px}
+
+.card-sum{font-size:13.5px;line-height:1.72;color:var(--ink-2);margin:0 0 12px;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card.s-e .card-sum,.card.s-f .card-sum,.card.s-g .card-sum,.card.s-h .card-sum,.card.s-i .card-sum{
+  -webkit-line-clamp:2;font-size:12.5px}
+
+/* 每张卡底部的「证据条」 */
+.card-evidence{
+  display:flex;gap:14px;align-items:baseline;
+  padding-top:10px;border-top:1px solid rgba(25,25,23,.1);
+  font-family:var(--mono);font-size:9.5px;color:var(--ink-3);
+}
+.card-evidence b{color:var(--ink-2);font-weight:500}
+.evidence-dot{width:5px;height:5px;border-radius:50%;background:var(--moss);display:inline-block;
+  margin-right:4px;vertical-align:middle}
+
+/* 手写批注 */
+.scribble{
+  position:absolute;z-index:3;
+  font-family:var(--mono);font-size:9px;letter-spacing:.05em;color:var(--rust);
+  background:rgba(255,250,232,.94);padding:2px 7px;
+  box-shadow:0 1px 3px rgba(0,0,0,.12);
+  transform:rotate(-3.5deg);white-space:nowrap;
+}
+.scribble.tr{top:-13px;right:14px}
+.scribble.bl{bottom:-11px;left:18px;transform:rotate(2.4deg)}
+.scribble.tl{top:-12px;left:14px;transform:rotate(3deg)}
+
+/* ---------- 观点便签 ---------- */
+
+.notes-strip{margin:52px 0 0;padding-top:32px;border-top:2px solid rgba(25,25,23,.2)}
+.notes-head{display:flex;align-items:baseline;gap:16px;margin-bottom:20px}
+.notes-head h2{font-family:var(--serif);font-size:27px;font-weight:900;
+  letter-spacing:-.025em;margin:0}
+.notes-head .count{font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
+
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:16px}
+.note{
+  position:relative;padding:17px 17px 15px;
+  font-size:12.8px;line-height:1.68;color:var(--ink-2);
+  box-shadow:0 3px 10px rgba(60,40,10,.13), 0 1px 2px rgba(0,0,0,.06);
+}
+.note::before{
+  content:"";position:absolute;top:-8px;left:50%;transform:translateX(-50%) rotate(-2deg);
+  width:44px;height:15px;background:var(--tape);
+}
+.note.yellow{background:#F5E7A3;transform:rotate(-1.4deg)}
+.note.blue{background:#CCDDE3;transform:rotate(1deg)}
+.note.pink{background:#EED2CB;transform:rotate(-.7deg)}
+.note.green{background:#D5E0C8;transform:rotate(1.6deg)}
+.note.yellow:nth-child(2){transform:rotate(.9deg)}
+.note.blue:nth-child(3){transform:rotate(-1.2deg)}
+
+.note-tag{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.15em;
+  color:rgba(25,25,23,.48);margin-bottom:5px}
+.note b{display:block;font-family:var(--serif);font-size:13.5px;font-weight:600;
+  color:var(--ink);margin-bottom:4px}
+.note .n{display:block;margin-top:9px;padding-top:7px;border-top:1px solid rgba(25,25,23,.1);
+  font-family:var(--mono);font-size:9px;letter-spacing:.04em;color:rgba(25,25,23,.45)}
+
+/* ---------- 底部 ---------- */
+
+.desk-foot{
+  margin-top:58px;padding-top:22px;border-top:1px solid rgba(25,25,23,.16);
+  display:flex;gap:26px;align-items:baseline;flex-wrap:wrap;
+  font-family:var(--mono);font-size:10.5px;color:rgba(25,25,23,.55);
+}
+.desk-foot b{color:var(--ink);font-weight:500}
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width:1180px){
+  .card.s-a,.card.s-b{grid-column:span 12}
+  .card.s-c,.card.s-d,.card.s-e{grid-column:span 6}
+  .card.s-f,.card.s-g,.card.s-h,.card.s-i{grid-column:span 6}
+}
+@media (max-width:860px){
+  .wrap{padding:28px 16px 70px}
+  .masthead{gap:14px;margin-bottom:26px}
+  .mast-name{font-size:30px}
+  .mast-date .d{font-size:26px}
+  .batches{gap:7px;margin-bottom:30px}
+  .batch{padding:6px 11px 7px;font-size:10.5px}
+  .lead{grid-template-columns:1fr}
+  .lead-viz{border-right:0;border-bottom:1px solid rgba(25,25,23,.1);padding:24px 22px}
+  .viz-score .n{font-size:64px}
+  .lead-body{padding:26px 22px}
+  .card.s-a,.card.s-b,.card.s-c,.card.s-d,.card.s-e,.card.s-f,.card.s-g,.card.s-h,.card.s-i{grid-column:span 12}
+  .card,.lead{transform:none !important}
+  .scribble{display:none}
+  .notes{grid-template-columns:1fr 1fr}
+}
+@media (max-width:520px){
+  .notes{grid-template-columns:1fr}
+  .card-title{font-size:17px !important}
+}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important;animation:none !important}
+  .card:hover,.batch:hover{transform:none !important}
+}
+:focus-visible{outline:2px solid var(--moss);outline-offset:3px}
+
+/* ---------- 总览条（build-desk 新增）---------- */
+
+.overview-strip{
+  position:relative;margin:0 0 26px;padding:18px 22px 18px 24px;
+  background:var(--paper-warm);
+  box-shadow:0 2px 8px rgba(60,40,10,.08);
+  transform:rotate(-.2deg);
+}
+.overview-strip::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--moss);
+}
+.overview-strip::after{
+  content:"";position:absolute;top:-8px;right:30px;
+  width:46px;height:15px;background:var(--tape);
+  box-shadow:0 1px 2px rgba(0,0,0,.06);transform:rotate(2deg);
+}
+.ov-label{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;
+  color:var(--ink-3);margin-bottom:8px;
+}
+.ov-text{
+  margin:0;font-family:var(--serif);font-size:16.5px;line-height:1.95;
+  color:var(--ink);max-width:46em;
+}
+
+/* ---------- 卡片原推链接 ---------- */
+
+.card-link{
+  margin-left:auto;font-family:var(--mono);font-size:9.5px;
+  color:var(--moss);text-decoration:none;
+  border-bottom:1px solid rgba(85,107,76,.4);padding-bottom:1px;
+}
+.card-link:hover{border-bottom-color:var(--moss)}
+
+/* ---------- 头条原推链接 ---------- */
+
+.lead-open{
+  text-decoration:none;
+}
+
+/* ---------- 便签里的长标题 ---------- */
+
+.note b{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+
+@media (max-width:860px){
+  .overview-strip{padding:16px 18px 16px 20px;transform:none}
+  .ov-text{font-size:15px}
+}
+
+/* ---------- 板块分隔条 ---------- */
+
+.sec{margin:38px 0 4px}
+.sec:first-of-type{margin-top:46px}
+.sec-head{display:flex;align-items:center;gap:14px;margin:0 6px 18px}
+.sec-no{
+  font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--paper);
+  background:var(--rust);padding:3px 7px 2px;border-radius:1px;transform:rotate(-1.6deg);
+}
+.sec-name{
+  font-family:var(--serif);font-size:27px;font-weight:900;margin:0;letter-spacing:-.01em;
+  color:var(--ink);
+}
+.sec-rule{flex:1;height:2px;background:rgba(25,25,23,.45)}
+.sec-count{
+  font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:rgba(25,25,23,.55);
+  text-transform:uppercase;
+}
+.card-more{
+  margin-left:auto;font-family:var(--sans);font-size:11.5px;font-weight:600;
+  color:var(--moss);opacity:.7;transition:opacity .15s,transform .15s;
+}
+.card:hover .card-more{opacity:1;transform:translateX(2px)}
+.card,.lead{cursor:pointer}
+
+/* ---------- 详情抽屉 ---------- */
+
+.drawer-bg{
+  position:fixed;inset:0;background:rgba(32,26,18,.44);
+  opacity:0;pointer-events:none;transition:opacity .22s ease;z-index:60;
+}
+.drawer-bg.on{opacity:1;pointer-events:auto}
+
+.drawer{
+  position:fixed;top:0;right:0;height:100%;width:min(640px,94vw);z-index:61;
+  background:var(--paper);display:flex;flex-direction:column;
+  transform:translateX(103%);transition:transform .3s cubic-bezier(.22,.8,.3,1);
+  box-shadow:-22px 0 60px rgba(18,14,8,.32);
+  border-left:1px solid rgba(25,25,23,.14);
+}
+.drawer.on{transform:none}
+
+.d-top{display:flex;align-items:center;gap:10px;padding:20px 28px 0}
+.d-cat{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--rust);border:1px solid rgba(176,74,46,.38);padding:3px 8px 2px;border-radius:1px;
+}
+.d-time{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--ink-3)}
+.d-close{
+  margin-left:auto;border:0;background:transparent;color:var(--ink-3);
+  font-size:16px;line-height:1;cursor:pointer;padding:6px 8px;border-radius:3px;
+}
+.d-close:hover{background:rgba(25,25,23,.06);color:var(--ink)}
+
+.d-title{
+  font-family:var(--serif);font-size:28px;font-weight:900;line-height:1.34;
+  letter-spacing:-.01em;margin:16px 28px 0;color:var(--ink);
+}
+.d-meta{
+  display:flex;flex-wrap:wrap;gap:6px 16px;margin:16px 28px 0;padding-bottom:16px;
+  border-bottom:2px solid rgba(25,25,23,.55);
+  font-family:var(--mono);font-size:10px;letter-spacing:.05em;color:var(--ink-3);
+}
+.d-meta b{color:var(--ink);font-weight:500;font-size:12px;margin-right:3px}
+.d-meta .d-by{color:var(--moss);font-weight:600;font-size:12.5px;letter-spacing:0}
+
+.d-body{padding:22px 28px 10px;overflow-y:auto;flex:1;overscroll-behavior:contain}
+.d-sec{margin-bottom:26px}
+.d-sec-h{
+  display:flex;align-items:center;gap:9px;margin-bottom:10px;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3);
+}
+.d-sec-h::after{content:"";flex:1;height:1px;background:rgba(25,25,23,.13)}
+.d-orig{
+  font-family:var(--serif);font-size:17.5px;line-height:1.92;color:var(--ink);
+  margin:0;white-space:pre-wrap;
+}
+.d-cm{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.d-cm li{display:flex;gap:10px;font-size:14px;line-height:1.75;color:var(--ink-2)}
+.d-cm .h{
+  flex:0 0 auto;max-width:132px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-family:var(--mono);font-size:11.5px;color:var(--moss);padding-top:2px;
+}
+.d-cm strong{color:var(--ink);font-weight:600}
+.d-th{
+  font-family:var(--sans);font-size:14.5px;line-height:1.95;color:var(--ink-2);margin:0;
+  background:var(--paper-warm);border-left:3px solid var(--rust);padding:15px 17px;
+}
+.d-th strong{color:var(--ink);font-weight:700}
+.d-foot{padding:14px 28px 22px;border-top:1px solid rgba(25,25,23,.12);background:var(--paper)}
+.d-foot a{
+  font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--moss);text-decoration:none;
+}
+.d-foot a:hover{text-decoration:underline}
+
+body.locked{overflow:hidden}
+
+@media (max-width:760px){
+  .drawer{width:100%}
+  .d-title{font-size:22px;margin:12px 20px 0}
+  .d-top{padding:16px 20px 0}
+  .d-meta{margin:12px 20px 0}
+  .d-body{padding:18px 20px 8px}
+  .sec-name{font-size:21px}
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div>
+      <div class="mast-name">Intelligence</div>
+      <div class="mast-sub">PERSONAL BRIEFING · 情报桌 · 晚报</div>
+    </div>
+    <div class="mast-date">
+      <div class="d">12.2</div>
+      <div class="w">周三 · 2026</div>
+    </div>
+  </header>
+
+  <div class="batches">
+    <span class="batches-label">批次</span>
+    <button class="batch">09:00</button>
+    <button class="batch">13:00</button>
+    <button class="batch on">18:00</button>
+    <button class="batch">22:00</button>
+  </div>
+
+  <section class="overview-strip">
+    <div class="ov-label">今日总览</div>
+    <p class="ov-text">这个窗口的密度不高，200 条里只有 55 条落在 5 小时内，能选出来的 25 条基本被三件事占满。第一是「额度」：宝玉在吐槽 Claude 重置卡用不完，Codex 那边全员重置拖了快 5 小时才落地还预告明天再来一轮——两家一起限流又一起补发，实际是在抢同一批开发者。第二是「需求定义」：dontbesilent 那段讲得最透，代码成本趋零但没人帮企业把需求说清楚，所以 BAT 卖出去的 token 套餐根本消耗不掉。第三个是多模态价格战，MAGI-2 视频、Seed Audio 1.5 音频先后被喊成「DeepSeek 时刻」，共同点不是效果多神，是试错变便宜了。加密这边全是品类扩张：币安今天上 Monad、钱包上线 Meme 模式、明天还要挂三只台股永续，Robinhood 则把股票代币的实物申赎通道打开给做市商——交易所正在变成全天候券商。做市商那头同时在出清。最后是巴菲特的身后事，币安官号那条致敬拿了今天最高互动，而他那枚六年前收下、一直没动过的 BTC 大概是最有意思的注脚。</p>
+  </section>
+
+
+  <article class="lead" data-i="1" tabindex="0" role="button">
+    <div class="lead-viz">
+      <div class="viz-kicker">IMPORTANCE / 重要性</div>
+      <div class="viz-score">
+        <span class="n">80</span>
+        <span class="of">/ 100</span>
+      </div>
+      <div class="viz-bar"><i style="width:80%"></i></div>
+      <div class="spark">
+        <i style="height:22%"></i><i style="height:38%"></i><i style="height:30%"></i>
+        <i style="height:64%"></i><i class="hi" style="height:100%"></i><i style="height:82%"></i>
+        <i style="height:48%"></i><i style="height:34%"></i><i style="height:26%"></i>
+        <i style="height:18%"></i><i style="height:12%"></i><i style="height:8%"></i>
+      </div>
+      <div class="viz-row"><span>赞</span><b>48</b></div>
+      <div class="viz-row"><span>转发</span><b>3</b></div>
+      <div class="viz-row"><span>评论</span><b>20</b></div>
+      <div class="viz-row"><span>浏览</span><b>5345</b></div>
+    </div>
+    <div class="lead-body">
+      <div class="lead-eyebrow">
+        <span>AI / 科技</span>
+        <span class="rule"></span>
+        <span class="lead-by">@dontbesilent · 12-02 13:41</span>
+      </div>
+      <h1 class="lead-title">dontbesilent：代码已经不要钱了，卡住所有人的是「把需求说清楚」</h1>
+      <p class="lead-sum">「AI 发展到今天，代码本身的产出成本几乎为 0，可是代码又可以直接或间接释放出巨大的生产力，那为什么大家不利用这么廉价的原材料去赚钱呢？原因是，产出代码往往伴随着需求定义，而需求定义的成本极高。</p>
+      <div class="lead-foot">
+        <span><b>4</b> 条评论</span>
+        <span><b>267</b> 字解读</span>
+        <span class="lead-open">展开全文 ›</span>
+      </div>
+    </div>
+  </article>
+
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-no">01</span>
+      <h2 class="sec-name">AI / 科技</h2>
+      <span class="sec-rule"></span>
+      <span class="sec-count">13 条</span>
+    </div>
+    <div class="grid">
+      <article class="card s-a" data-i="4" tabindex="0" role="button" aria-label="向阳乔木把「开发 Mac 和 iOS App 的常用提示词」攒成了一套图">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">85</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@vista8 向阳乔木</span>
+            <span class="card-time">12-02 14:52</span>
+          </div>
+          <h3 class="card-title">向阳乔木把「开发 Mac 和 iOS App 的常用提示词」攒成了一套图</h3>
+          <p class="card-sum">「最近开发 Mac 和 iOS App 常用提示词 AI 总结。用昨晚开发的文字转图工具合成几张图片，转需。发现 AI 对话多了以后，人均 PUA 大师...」他自己都意识到了：跟模型说话的语气已经进化成一种职业素养。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>105 赞</span>
+            <span><b>12</b> 转</span>
+            <span><b>3</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-b" data-i="0" tabindex="0" role="button" aria-label="宝玉嫌 Claude 重置卡不能按百分比用：额度按周发，任务按小时算">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">82</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@dotey 宝玉</span>
+            <span class="card-time">12-02 13:02</span>
+          </div>
+          <h3 class="card-title">宝玉嫌 Claude 重置卡不能按百分比用：额度按周发，任务按小时算</h3>
+          <p class="card-sum">「如果 Claude 重置卡能按百分比用多好，你看我这还剩一天不到，但手头一个任务做不完了，用一整张重置卡肯定没办法一天内用完，不用重置卡就得等一天。」一句话把订阅制最别扭的地方说清了：额度的颗粒度和任务的颗粒度对不上，你不缺额度，</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>44 赞</span>
+            <span><b>0</b> 转</span>
+            <span><b>4</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-c" data-i="2" tabindex="0" role="button" aria-label="录音设备的新买法：只买硬件，API 和 Agent 自己接">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">79</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@dontbesilent</span>
+            <span class="card-time">12-02 14:35</span>
+          </div>
+          <h3 class="card-title">录音设备的新买法：只买硬件，API 和 Agent 自己接</h3>
+          <p class="card-sum">「非常艰难地找到了满意的录音卡产品，只买硬件，不买软件。完全自定义 API，直接买一套阿里云或者火山云的 API 接进去，然后通过 MCP 打通 Agent 就彻底省心了。如果自己搞 API 的话，还能实现百分之百的隐私安全。」</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>45 赞</span>
+            <span><b>3</b> 转</span>
+            <span><b>3</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-d" data-i="8" tabindex="0" role="button" aria-label="Seed Audio 1.5 被说成「音频的 Seedance 时刻」，有声书制作人先受益">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">79</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@berryxia Berryxia.AI</span>
+            <span class="card-time">12-02 16:54</span>
+          </div>
+          <h3 class="card-title">Seed Audio 1.5 被说成「音频的 Seedance 时刻」，有声书制作人先受益</h3>
+          <p class="card-sum">「这次自己的音频模型 Seedance 时刻真的要来了！这几天拿实际的案例和需求去跑了测试，真的是被惊艳到！真的可以创作变现和接单了，有声书的制作人大喜、大大减少了高昂的人工成本。」注意作者是带着「非常推荐大家一试」的语气在推，属于体验贴而非独立测评。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>28 赞</span>
+            <span><b>3</b> 转</span>
+            <span><b>3</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-e" data-i="5" tabindex="0" role="button" aria-label="MAGI-2 被喊成「视频模型的 DeepSeek 时刻」，理由不是效果是价格">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">75</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@Zesee Rachel🥥</span>
+            <span class="card-time">12-02 17:47</span>
+          </div>
+          <h3 class="card-title">MAGI-2 被喊成「视频模型的 DeepSeek 时刻」，理由不是效果是价格</h3>
+          <p class="card-sum">「视频生成要进入日常工作，价格和试错成本太重要了。一个镜头，改改提示词、换个光线、调整运镜，往往要生成好几版才能挑到满意的。如果每点一次生成都得算账，很多想法还没试就先放弃了。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>11 赞</span>
+            <span><b>6</b> 转</span>
+            <span><b>3</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-f" data-i="10" tabindex="0" role="button" aria-label="ezNTFS：Mac 读写 NTFS 硬盘，免费开源，还带「复制并校验」">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">72</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@GitHub_Daily GitHubDaily</span>
+            <span class="card-time">12-02 15:30</span>
+          </div>
+          <h3 class="card-title">ezNTFS：Mac 读写 NTFS 硬盘，免费开源，还带「复制并校验」</h3>
+          <p class="card-sum">「从 Windows 换到 Mac，移动硬盘里的文件看得到，想往里面复制一个文件却不行，才发现卡在 NTFS 格式上。ezNTFS 是一个免费开源的 Mac 硬盘读写工具，接上 NTFS 硬盘点『挂载读写』，就能在访达里复制文件，原来的格式和文件都保留。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>9 赞</span>
+            <span><b>1</b> 转</span>
+            <span><b>1</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-a" data-i="3" tabindex="0" role="button" aria-label="系统告诉他「你忙的时候一天切 450 到 650 次应用」">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">71</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@dontbesilent</span>
+            <span class="card-time">12-02 15:51</span>
+          </div>
+          <h3 class="card-title">系统告诉他「你忙的时候一天切 450 到 650 次应用」</h3>
+          <p class="card-sum">「你切换应用非常频繁：忙的时候一天切 450 到 650 次」——他配了句「我靠😂」。这是 macOS 或者某个效率工具给出的使用报告，数字大到有点羞辱性。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>8 赞</span>
+            <span><b>0</b> 转</span>
+            <span><b>3</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-b" data-i="7" tabindex="0" role="button" aria-label="Agent 实时剪辑要进 Renoise，边录边剪这件事开始有产品了">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">71</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@berryxia Berryxia.AI</span>
+            <span class="card-time">12-02 13:44</span>
+          </div>
+          <h3 class="card-title">Agent 实时剪辑要进 Renoise，边录边剪这件事开始有产品了</h3>
+          <p class="card-sum">「Agent live 实时自动化剪辑，不是酷炫的效果，是真的已经可以剪片子的那种。有幸之前看过这个效果，没想到马上就会在 Renoise 的产品中集成给用户免费使用，那真的可以说是把创作的门槛再次降低了。」要注意这是「期待上线」而不是已上线。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>5 赞</span>
+            <span><b>1</b> 转</span>
+            <span><b>2</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-c" data-i="9" tabindex="0" role="button" aria-label="四个 Agent 同时跑之后，他的结论是「AI 时代人才是瓶颈」">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">67</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@huangyihe</span>
+            <span class="card-time">12-02 15:36</span>
+          </div>
+          <h3 class="card-title">四个 Agent 同时跑之后，他的结论是「AI 时代人才是瓶颈」</h3>
+          <p class="card-sum">「接入剪映和即梦之后，豆包工作完胜 WorkBuddy。」隔了几分钟又补了一条更要紧的：「现在四个 Agent 工具同时在跑：Codex、Antigravity、Perplexity Computer / Teammates、Grok Bot。说实话，</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>1 赞</span>
+            <span><b>0</b> 转</span>
+            <span><b>3</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-d" data-i="11" tabindex="0" role="button" aria-label="路透：腾讯明年 300 亿买卡预算要拿一半转国产，阿里字节也在跟">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">65</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@zhuanbidao 长坡厚雪</span>
+            <span class="card-time">12-02 17:45</span>
+          </div>
+          <h3 class="card-title">路透：腾讯明年 300 亿买卡预算要拿一半转国产，阿里字节也在跟</h3>
+          <p class="card-sum">「路透社消息，腾讯明年原定砸 300 亿买英伟达的卡，现在居然要拿一半预算转给国产了，阿里和字节也在偷偷跟着转，大头全喂给华为了！以前是挤破头求着老美卖，现在这条路已经求也买不到了，现在是硬着头皮也要走国产替代了。」前面还加了一句总结：「需求重来都不会消失，</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>0 赞</span>
+            <span><b>0</b> 转</span>
+            <span><b>1</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-e" data-i="6" tabindex="0" role="button" aria-label="一段鹈鹕骑摩托的 3D 动画，花了 2.5 个「算力单位」">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">60</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@wshuyi Wang Shuyi</span>
+            <span class="card-time">12-02 16:51</span>
+          </div>
+          <h3 class="card-title">一段鹈鹕骑摩托的 3D 动画，花了 2.5 个「算力单位」</h3>
+          <p class="card-sum">「这段『鹈鹕骑摩托车』的 3D 动画，Antigravity 里的 Gemini Neon 自己写代码建模，再调用 Ultra 订阅附带的 Colab 云端显卡 Blender 渲染成片，不需要耗用本地算力。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>0 赞</span>
+            <span><b>0</b> 转</span>
+            <span><b>1</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-f" data-i="12" tabindex="0" role="button" aria-label="NotchPrompter：把提词窗口贴在摄像头旁边，视线就不用飘了">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">60</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@GitHub_Daily GitHubDaily</span>
+            <span class="card-time">12-02 18:00</span>
+          </div>
+          <h3 class="card-title">NotchPrompter：把提词窗口贴在摄像头旁边，视线就不用飘了</h3>
+          <p class="card-sum">「录口播时把稿子放在屏幕旁边，回看视频，眼睛一直在往一边瞟。提词的位置，我觉得比多几个功能重要。」NotchPrompter 是个开源的 Mac 悬浮提词器，把文字放在靠近屏幕顶部摄像头的位置，窗口一直置顶，看稿时视线不用移开太远。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>0 赞</span>
+            <span><b>0</b> 转</span>
+            <span><b>1</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-no">02</span>
+      <h2 class="sec-name">加密 / Web3</h2>
+      <span class="sec-rule"></span>
+      <span class="sec-count">8 条</span>
+    </div>
+    <div class="grid">
+      <article class="card s-a" data-i="13" tabindex="0" role="button" aria-label="币安 18:00 上 Monad，还附了个「种子标签」">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">82</span>
+            <span class="card-cat">加密 / Web3</span>
+            <span class="card-author">@binancezh 币安Binance华语</span>
+            <span class="card-time">12-02 15:08</span>
+          </div>
+          <h3 class="card-title">币安 18:00 上 Monad，还附了个「种子标签」</h3>
+          <p class="card-sum">「币安将上市 Monad（MON）并为其添加种子标签。上线时间：2026 年 12 月 02 日 18:00（东八区时间）。」种子标签在币安的规则里意味着「早期项目、波动更大、风险更高」，不是荣誉徽章而是风险提示。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>67 赞</span>
+            <span><b>5</b> 转</span>
+            <span><b>3</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-b" data-i="14" tabindex="0" role="button" aria-label="币安钱包上线「Meme 模式」：一键切换，不用转资金">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">81</span>
+            <span class="card-cat">加密 / Web3</span>
+            <span class="card-author">@binancezh 币安Binance华语</span>
+            <span class="card-time">12-02 17:14</span>
+          </div>
+          <h3 class="card-title">币安钱包上线「Meme 模式」：一键切换，不用转资金</h3>
+          <p class="card-sum">「Meme 模式来了！想玩 Meme 币？一键切换，直接开冲！想切回原模式？再点一下，轻松搞定。不用转移资金，不用切换 App。现已上线币安钱包 App，前往『设置 &gt; Meme 模式』即可开启。」</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>45 赞</span>
+            <span><b>2</b> 转</span>
+            <span><b>2</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-c" data-i="19" tabindex="0" role="button" aria-label="加密刘拆 Circle：三块业务各自都有短板，合起来才是护城河">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">68</span>
+            <span class="card-cat">加密 / Web3</span>
+            <span class="card-author">@jiamiliu007 加密刘</span>
+            <span class="card-time">12-02 15:09</span>
+          </div>
+          <h3 class="card-title">加密刘拆 Circle：三块业务各自都有短板，合起来才是护城河</h3>
+          <p class="card-sum">「USDC 的优势是掌握了大量链上美元和流动性，但未来 Agent 成熟后，用户根本不关心自己用的什么稳定币，Agent 会选择最优路径执行——Agent 的发展本质上会削弱 USDC 铺的渠道和用户习惯，所以需要 Arc 和自己的支付网络建立壁垒。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>3 赞</span>
+            <span><b>1</b> 转</span>
+            <span><b>2</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-d" data-i="16" tabindex="0" role="button" aria-label="加密做市商在批量出清，Auros 只是开头">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">65</span>
+            <span class="card-cat">加密 / Web3</span>
+            <span class="card-author">@zhuanbidao 长坡厚雪</span>
+            <span class="card-time">12-02 14:31</span>
+          </div>
+          <h3 class="card-title">加密做市商在批量出清，Auros 只是开头</h3>
+          <p class="card-sum">「大量加密做市商在收缩甚至关停，Auros 只是开头。之前几年做市这块好赚钱，不少团队靠着高收益订单过日子，没打磨实打实的交易能力。头部大玩家进场之后，普通做市商很难拼成本，留下来的基本就两条路：要么握着专属资源护城河，要么在一个细分赛道做到极致。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>1 赞</span>
+            <span><b>0</b> 转</span>
+            <span><b>1</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-e" data-i="17" tabindex="0" role="button" aria-label="Robinhood 打通股票代币的实物申赎，只对机构做市商开放">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">65</span>
+            <span class="card-cat">加密 / Web3</span>
+            <span class="card-author">@zhuanbidao 长坡厚雪</span>
+            <span class="card-time">12-02 14:28</span>
+          </div>
+          <h3 class="card-title">Robinhood 打通股票代币的实物申赎，只对机构做市商开放</h3>
+          <p class="card-sum">「Robinhood 直接打通股票代币实物申赎通道，通过 Alpaca 给合格做市商开放权限，可以股票、代币双向直接互转，不用中间换现金周转，整个跨市场流转效率直接拉快一截。这个口子只对机构做市商开放，普通散户碰不到。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>1 赞</span>
+            <span><b>0</b> 转</span>
+            <span><b>1</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-f" data-i="18" tabindex="0" role="button" aria-label="比特币 ETF 昨天净流出 3.14 亿，但拆开看资金在换手不是撤退">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">65</span>
+            <span class="card-cat">加密 / Web3</span>
+            <span class="card-author">@zhuanbidao 长坡厚雪</span>
+            <span class="card-time">12-02 14:33</span>
+          </div>
+          <h3 class="card-title">比特币 ETF 昨天净流出 3.14 亿，但拆开看资金在换手不是撤退</h3>
+          <p class="card-sum">「比特币 ETF 昨天净流出 3.144 亿，拆分看分化很明显：IBIT 抛得最多，FBTC、GBTC 反而有资金接，以太坊 ETF 这边几乎打平。一边出一边进，差值很小。资金不是统一方向，不同产品的资金偏好已经拉开，要盯接下来会不会持续分化。」</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>1 赞</span>
+            <span><b>0</b> 转</span>
+            <span><b>1</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-a" data-i="20" tabindex="0" role="button" aria-label="不看好 Aster 的长期价值：它的优势是币安给的流量，而 Agent 会把渠道拆掉">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">65</span>
+            <span class="card-cat">加密 / Web3</span>
+            <span class="card-author">@jiamiliu007 加密刘</span>
+            <span class="card-time">12-02 17:33</span>
+          </div>
+          <h3 class="card-title">不看好 Aster 的长期价值：它的优势是币安给的流量，而 Agent 会把渠道拆掉</h3>
+          <p class="card-sum">「它现在最核心的优势，说白了就是币安给的流量。但等 Agent 真跑起来了，币安完全可以把各家链上永续合约平台都聚合钱包，让 Agent 自动比对流动性、手续费、滑点，选最优路径去下单。虽然币安不一定会这么做，但只要存在可能性，</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>1 赞</span>
+            <span><b>0</b> 转</span>
+            <span><b>1</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-b" data-i="15" tabindex="0" role="button" aria-label="币安明天把台股芯片三巨头挂成永续合约，24 小时 20 倍">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">60</span>
+            <span class="card-cat">加密 / Web3</span>
+            <span class="card-author">@zhuanbidao 长坡厚雪</span>
+            <span class="card-time">12-02 17:40</span>
+          </div>
+          <h3 class="card-title">币安明天把台股芯片三巨头挂成永续合约，24 小时 20 倍</h3>
+          <p class="card-sum">「币安合约，12 月 3 日陆续上线三只台股 TradFi 永续合约：10:35 联发科 MEDIATEKUSDT、10:40 鸿海 FOXCONNUSDT、10:45 日月光投控 ASEUSDT。全部 U 本位结算，最高杠杆 20 倍，</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>0 赞</span>
+            <span><b>0</b> 转</span>
+            <span><b>1</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-no">03</span>
+      <h2 class="sec-name">其他</h2>
+      <span class="sec-rule"></span>
+      <span class="sec-count">4 条</span>
+    </div>
+    <div class="grid">
+      <article class="card s-a" data-i="21" tabindex="0" role="button" aria-label="币安官号发了句「人生是一场漫长的滚雪球」，今天互动最高">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">95</span>
+            <span class="card-cat">其他</span>
+            <span class="card-author">@binancezh 币安Binance华语</span>
+            <span class="card-time">12-02 13:44</span>
+          </div>
+          <h3 class="card-title">币安官号发了句「人生是一场漫长的滚雪球」，今天互动最高</h3>
+          <p class="card-sum">「人生是一场漫长的滚雪球，找到值得坚持的方向，等待时间的复利。致敬沃伦 · 巴菲特🕯️」配图是一张黑白致敬海报。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>313 赞</span>
+            <span><b>43</b> 转</span>
+            <span><b>2</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-b" data-i="22" tabindex="0" role="button" aria-label="加密刘写巴菲特：他的一生就是半部美国经济史">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">71</span>
+            <span class="card-cat">其他</span>
+            <span class="card-author">@jiamiliu007 加密刘</span>
+            <span class="card-time">12-02 13:12</span>
+          </div>
+          <h3 class="card-title">加密刘写巴菲特：他的一生就是半部美国经济史</h3>
+          <p class="card-sum">「美国中产阶级崛起，他投资保险；信用消费普及，他投资美国运通；美国消费品牌全球化，他投资可口可乐；移动互联网时代，85 岁的他又开始投资苹果。」他给的核心结论是：「他最厉害的不止是踩中红利，而是能穿越一轮一轮周期，不被任何一个时代的成功困住。赚钱难，守财也难，</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>7 赞</span>
+            <span><b>0</b> 转</span>
+            <span><b>2</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-c" data-i="23" tabindex="0" role="button" aria-label="贝莱德的 2027 展望：别再只看「堆了多少算力」，要看每单位算力挣了多少钱">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">68</span>
+            <span class="card-cat">其他</span>
+            <span class="card-author">@zhuanbidao 长坡厚雪</span>
+            <span class="card-time">12-02 14:36</span>
+          </div>
+          <h3 class="card-title">贝莱德的 2027 展望：别再只看「堆了多少算力」，要看每单位算力挣了多少钱</h3>
+          <p class="card-sum">「之前那套供给稀缺的宏观逻辑在变，AI 会推着市场在稀缺和供给过剩之间来回切换。光堆算力消耗不算数，要看单位算力能不能产出真实收益。预期美国增速放缓到 2%，10 年期美债收益率大概率守住 5% 以上。主线方向很清晰：优先押能把 AI 兑现成收入的落地公司，</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>2 赞</span>
+            <span><b>0</b> 转</span>
+            <span><b>2</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-d" data-i="24" tabindex="0" role="button" aria-label="巴菲特六年前收下的那 1 枚 BTC 和 193 万枚 TRX，一直没动过">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">65</span>
+            <span class="card-cat">其他</span>
+            <span class="card-author">@zhuanbidao 长坡厚雪</span>
+            <span class="card-time">12-02 14:21</span>
+          </div>
+          <h3 class="card-title">巴菲特六年前收下的那 1 枚 BTC 和 193 万枚 TRX，一直没动过</h3>
+          <p class="card-sum">「这个标记巴菲特的地址，一直没动。当初拿到手的时候 BTC 八千多，TRX 合计三万多美元，放到现在，这笔账面已经冲到五十多万。我还以为早就转手了，没想到就静静躺在链上放着。他本人一直公开不看好加密，这波持仓，有意思——到底是本人收下，还是单纯一个标记地址，</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>1 赞</span>
+            <span><b>0</b> 转</span>
+            <span><b>1</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="notes-strip">
+    <div class="notes-head">
+      <h2>本批次观点</h2>
+      <span class="count">来自 25 条精选 · 共 51 条评论</span>
+    </div>
+    <div class="notes">
+      <div class="note yellow">
+        <span class="note-tag">AI / 科技</span>
+        <b>向阳乔木把「开发 Mac 和 iOS App 的常用提示词」攒成了一套图</b>
+        提示词这件事正在从「技巧」变成「工程规范」——一旦它开始被整理成「开发某类 App 的常用套件」，就说明它已经进入可复用…
+        <span class="n">3 条评论</span>
+      </div>
+      <div class="note blue">
+        <span class="note-tag">AI / 科技</span>
+        <b>宝玉嫌 Claude 重置卡不能按百分比用：额度按周发，任务按小时算</b>
+        这条之所以值得放第一，是因为它暴露的是产品结构问题而不是用量问题。
+        <span class="n">4 条评论</span>
+      </div>
+      <div class="note pink">
+        <span class="note-tag">AI / 科技</span>
+        <b>dontbesilent：代码已经不要钱了，卡住所有人的是「把需求说清楚」</b>
+        这段话的价值在于它把「AI 卖不动」的锅从模型能力上挪开了。
+        <span class="n">4 条评论</span>
+      </div>
+      <div class="note green">
+        <span class="note-tag">AI / 科技</span>
+        <b>录音设备的新买法：只买硬件，API 和 Agent 自己接</b>
+        这是一个正在成型的消费电子迁移：硬件的溢价从「软件生态」被抽回到「传感器和做工」，软件那层被通用 API 加 Agent 替掉了。
+        <span class="n">3 条评论</span>
+      </div>
+      <div class="note yellow">
+        <span class="note-tag">AI / 科技</span>
+        <b>Seed Audio 1.5 被说成「音频的 Seedance 时刻」，有声书制</b>
+        音频模型这波的关键指标不是像不像人，是「能不能局部重录一句」。
+        <span class="n">3 条评论</span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="desk-foot">
+    <span>采集 <b>25</b></span>
+    <span>精选 <b>25</b></span>
+    <span>总互动 <b>746</b></span>
+    <span>来源 <b>@thyMaestro 关注流</b></span>
+    <span style="margin-left:auto">晚报 · 归档完成</span>
+  </footer>
+
+</div>
+
+<div class="drawer-bg" id="dbg"></div>
+<aside class="drawer" id="drw" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="dtitle">
+  <div class="d-top">
+    <span class="d-cat" id="dcat"></span>
+    <span class="d-time" id="dtime"></span>
+    <button class="d-close" id="dclose" aria-label="关闭">✕</button>
+  </div>
+  <h2 class="d-title" id="dtitle"></h2>
+  <div class="d-meta" id="dmeta"></div>
+  <div class="d-body">
+    <div class="d-sec"><div class="d-sec-h">原文</div><p class="d-orig" id="dorig"></p></div>
+    <div class="d-sec"><div class="d-sec-h">大家在聊什么</div><ul class="d-cm" id="dcm"></ul></div>
+    <div class="d-sec"><div class="d-sec-h">我的解读</div><p class="d-th" id="dth"></p></div>
+  </div>
+  <div class="d-foot"><a id="dlink" href="#" target="_blank" rel="noopener">在 X 上打开原推 ↗</a></div>
+</aside>
+<script>
+(function(){
+  const DATA = [{"i": 4, "t": "向阳乔木把「开发 Mac 和 iOS App 的常用提示词」攒成了一套图", "c": "AI / 科技", "tm": "12-02 14:52", "a": "vista8", "n": "向阳乔木", "o": "「最近开发 Mac 和 iOS App 常用提示词 AI 总结。用昨晚开发的文字转图工具合成几张图片，转需。发现 AI 对话多了以后，人均 PUA 大师...」他自己都意识到了：跟模型说话的语气已经进化成一种职业素养。", "cm": ["@Jerry_HXC：看到其中一句「目标是顶级，不是能用就行」，脑子嗡的一声——「这哪里是优化 UI 的 Prompt，这简直是 AI 派来人间渡劫的赛博监工」。", "@lxfater：顺手推了个项目 Glisse 1.0，有人把苹果液态玻璃搬进 React，23 个组件、反编译 macOS 着色器用 GLSL 重写，边缘折射和高光接近 1:1，还自带 Skill 让 Agent 一键改造现有页面。", "@vista8 自己转评：万维钢的用法有点意思，每天让 Claude 写一篇「告诉他可能不知道的事」。"], "th": "提示词这件事正在从「技巧」变成「工程规范」——一旦它开始被整理成「开发某类 App 的常用套件」，就说明它已经进入可复用、可交付的阶段，跟当年 CSS 框架的路径一样。但评论区那句吐槽也该听：所谓 PUA 式提示词（你是顶级专家、必须做到极致、不许偷懒）短期有效，长期是在训练模型表演勤奋，代价是回答变长、废话变多。真正稳定的写法是把验收标准写清楚，而不是把情绪强度拉满。另外那个液态玻璃的 React 库值得收藏，它证明了一件事：把苹果的设计语言逆向成代码，现在是一个 Agent 加一个下午的工作量。", "l": 105, "rt": 12, "r": 29, "v": "7888", "u": "https://x.com/vista8/status/2128019574188896613"}, {"i": 0, "t": "宝玉嫌 Claude 重置卡不能按百分比用：额度按周发，任务按小时算", "c": "AI / 科技", "tm": "12-02 13:02", "a": "dotey", "n": "宝玉", "o": "「如果 Claude 重置卡能按百分比用多好，你看我这还剩一天不到，但手头一个任务做不完了，用一整张重置卡肯定没办法一天内用完，不用重置卡就得等一天。」一句话把订阅制最别扭的地方说清了：额度的颗粒度和任务的颗粒度对不上，你不缺额度，你缺的是「刚好够这一次」的那一小块。", "cm": ["@linlin454136：给了一个很实操的歪招——把一个 Ultra 拆成 5 个 Pro，就能拿 5 张卡，一次用 20%。", "@rd_circle：那就不叫重置卡了，叫充值卡。", "@dotey：回了句「好主意👍」，看来是真的打算这么干。", "评论区一半是广告注入（Explee 的销售 Agent、某个 retreat 的招生），只有两条是真讨论。"], "th": "这条之所以值得放第一，是因为它暴露的是产品结构问题而不是用量问题。现在的额度体系是按「周期」设计的——周额度、五小时窗口、重置卡，全是供给侧的账期；用户的实际需求却是按「任务」来的，一个任务跑完就结束，可能只用了 8%。两边对不上，于是出现一种荒谬的浪费：有卡不敢用，因为用了就没了。真按百分比扣，那其实是把「重置」重构成了「充值」，商业模型就变了——这也是为什么大厂宁愿让你浪费也不愿意做。谁先把「按任务计价」做出来，谁就解决了 Agent 时代最基础的计费难题。", "l": 44, "rt": 0, "r": 59, "v": "1.60万", "u": "https://x.com/dotey/status/2127991700505104446"}, {"i": 1, "t": "dontbesilent：代码已经不要钱了，卡住所有人的是「把需求说清楚」", "c": "AI / 科技", "tm": "12-02 13:41", "a": "dontbesilent", "n": "", "o": "「AI 发展到今天，代码本身的产出成本几乎为 0，可是代码又可以直接或间接释放出巨大的生产力，那为什么大家不利用这么廉价的原材料去赚钱呢？原因是，产出代码往往伴随着需求定义，而需求定义的成本极高。」他点名 BAT 三家都在大量卖 Agent 的 token 套餐，「这些 token 卖完了之后都消耗不掉，因为没人去帮企业定义这些 AI native 的需求，买 token 很容易，用 token 是很难的」。往后能创造价值的方向是把这个角色标准化、规模化：围绕 Agent 做工作、只做少数细分领域、给人类参与的环节配完整培训流程、让代码多标准化一些板块。", "cm": ["@dontbesilent 自己补了一句最关键的：「实际情况是他们非常非常愿意，愿意付 7 位数去买这个东西，但没人有能力交付。」需求在，供给缺。", "@zihua0：顺手拆了 Antigravity——启动时检测账号国家地区是放在客户端做的，逆一下 Go 二进制就能绕过。", "@ThMuQiu：即梦张楠卸任，「字节不仅惩罚失败，还惩罚平庸」，总结成「字节无神论」。", "评论区同样混着广告（Explee 又来了）。"], "th": "这段话的价值在于它把「AI 卖不动」的锅从模型能力上挪开了。企业不缺买 token 的钱，缺的是有人坐下来说清楚「我们这周到底要 AI 干哪三件事、验收标准是什么」。这也是 FDE（前向部署工程师）这个岗位最近被反复提的原因——它卖的不是技术，是翻译。但作者更狠的一刀是：光靠人肉 FDE 不可规模化，必须把需求定义本身切成标准件（限定行业、限定场景、限定代码参与比例）。谁能把「问对问题」这件事做成流程，谁才真正吃到了代码免费的红利。对做产品的人来说，这基本等于宣判：不要再做通用 Agent 平台了，去找一个窄到能穷举需求的行业。", "l": 48, "rt": 3, "r": 20, "v": "5345", "u": "https://x.com/dontbesilent/status/2128001512362381646"}, {"i": 2, "t": "录音设备的新买法：只买硬件，API 和 Agent 自己接", "c": "AI / 科技", "tm": "12-02 14:35", "a": "dontbesilent", "n": "", "o": "「非常艰难地找到了满意的录音卡产品，只买硬件，不买软件。完全自定义 API，直接买一套阿里云或者火山云的 API 接进去，然后通过 MCP 打通 Agent 就彻底省心了。如果自己搞 API 的话，还能实现百分之百的隐私安全。」", "cm": ["@key_lantern：不看好这条路，认为设备形态上很难超过 Apple Watch Ultra 加一支好麦克风的组合。", "@blackanger：跑去问 Claude 周易里的数学规律，得到「64 卦就是群 (ℤ/2)⁶，错卦变爻是群运算，傅里叶分析就是 Walsh–Hadamard 变换」——他自己也说无法验证。", "@aronhouyu：贴了条真政策——12 月 1 日起中国居民个人在海外开公司进入强制备案时代（837 号令 + 49 号令），港澳台也算境外。"], "th": "这是一个正在成型的消费电子迁移：硬件的溢价从「软件生态」被抽回到「传感器和做工」，软件那层被通用 API 加 Agent 替掉了。对厂商是坏消息（卖不出订阅），对用户是好消息（不被绑死，数据留在自己链路里）。评论里那条 Apple Watch 的反驳其实不冲突——它说的是形态，作者说的是所有权。真正会先跑通的大概是「录制 + 转写 + 结构化」这条链，因为它的输出格式最标准，Agent 接进去几乎不需要定制。注意那条 ODI 备案的新规，它跟这个话题没关系但重要：个人境外持股从此要报备了。", "l": 45, "rt": 3, "r": 14, "v": "9253", "u": "https://x.com/dontbesilent/status/2128015138276225307"}, {"i": 8, "t": "Seed Audio 1.5 被说成「音频的 Seedance 时刻」，有声书制作人先受益", "c": "AI / 科技", "tm": "12-02 16:54", "a": "berryxia", "n": "Berryxia.AI", "o": "「这次自己的音频模型 Seedance 时刻真的要来了！这几天拿实际的案例和需求去跑了测试，真的是被惊艳到！真的可以创作变现和接单了，有声书的制作人大喜、大大减少了高昂的人工成本。」注意作者是带着「非常推荐大家一试」的语气在推，属于体验贴而非独立测评。", "cm": ["@iTopCurator：直接把结论钉死——「你已经证明了，Seed Audio 1.5 就是音频 Seedance 时刻」。", "@yulan666：提到用 Claude Code 加 Computer Use 跑整条流程，声音生成完还能逐句检查和局部改，「Agent 真的能放手了」。", "@linbai489068：现在都主攻视频模型，音频模型其实也很重要。"], "th": "音频模型这波的关键指标不是像不像人，是「能不能局部重录一句」。有声书和播客的返工成本全在「第 47 分钟念错一个字，要不要重录整段」，一旦支持逐句改而且音色接得上，这条产业链的计件单价就要重算。评论区提到 Computer Use 跑全流程也值得留意——它意味着流水线可以完全无人值守：文本进、成品出，人只在最后抽检。真正会被冲击的不是配音演员的头部，是中间那层「批量生产、按分钟计价」的活。", "l": 28, "rt": 3, "r": 31, "v": "1409", "u": "https://x.com/berryxia/status/2128050250007134332"}, {"i": 5, "t": "MAGI-2 被喊成「视频模型的 DeepSeek 时刻」，理由不是效果是价格", "c": "AI / 科技", "tm": "12-02 17:47", "a": "Zesee", "n": "Rachel🥥", "o": "「视频生成要进入日常工作，价格和试错成本太重要了。一个镜头，改改提示词、换个光线、调整运镜，往往要生成好几版才能挑到满意的。如果每点一次生成都得算账，很多想法还没试就先放弃了。」他推的是 OpenDesign Go——年付套餐送 MAGI-2 连续 7 天不限量，并且只支持 API 调用，可以把 Key 配进 Claude Code / Codex / OpenCode 让 Agent 直接跑「生成、查进度、下载」整条链。入门套餐首月 $8，最高 $220 额度。", "cm": ["@Haseo3651：一句话点到要害——「试错便宜了才敢乱来」。", "@Zesee 自己补了另一个用法：在 YouArt Desktop 里用 Fable 5.2 做了个「云端深夜书店」，拖动镜头、点灯让书页飞起来变成星座。", "只有 2 条评论，热度极低，而且这条本身带专属推广链接，属于「有信息但要打折听」的类型。"], "th": "「DeepSeek 时刻」这个说法已经被用滥了，但用在视频上确实抓对了一点：视频生成的成本瓶颈从来不在单次生成，而在「一个镜头要试八次」的乘数。单次降到 1/10，可行尝试次数就涨 10 倍，创作行为会从「想清楚了再点」变成「先跑一版看看」，这才是质变。更值得注意的是它只能 API 调用——这意味着目标用户从一开始就不是剪片的人，是写 Agent 的人。视频模型正在绕开创意软件，直接长进工作流里。至于这条推荐的可信度，把它当成「价格情报」看，别当测评看。", "l": 11, "rt": 6, "r": 6, "v": "217", "u": "https://x.com/Zesee/status/2128063456540782956"}, {"i": 10, "t": "ezNTFS：Mac 读写 NTFS 硬盘，免费开源，还带「复制并校验」", "c": "AI / 科技", "tm": "12-02 15:30", "a": "GitHub_Daily", "n": "GitHubDaily", "o": "「从 Windows 换到 Mac，移动硬盘里的文件看得到，想往里面复制一个文件却不行，才发现卡在 NTFS 格式上。ezNTFS 是一个免费开源的 Mac 硬盘读写工具，接上 NTFS 硬盘点『挂载读写』，就能在访达里复制文件，原来的格式和文件都保留。」他更看重的是「复制并校验」——复制完逐个读回副本核对，整批通过再放进新文件夹；装好后常驻菜单栏，Apple 芯片和 Intel 都有安装包，带中文界面。", "cm": ["只有 1 条评论，是作者自己另推了一个项目：Intel 开源的等宽编程字体 Intel One Mono，设计阶段请了一批低视力和视障开发者逐轮提意见，已经 1.1 万 Star。"], "th": "NTFS 在 Mac 上的写入是十几年的老坑，商业方案（Paragon、Tuxera）一直收费，开源方案大多要关 SIP 或者不稳定。这个工具的价值不在「能写」，在「复制并校验」——跨系统批量搬素材时，最怕的就是静默损坏，校验这一步省掉的返工远比软件本身贵。这类工具型内容单条信息量不大，但胜在即插即用，顺手记下就行。", "l": 9, "rt": 1, "r": 4, "v": "1568", "u": "https://x.com/GitHub_Daily/status/2128028910122385569"}, {"i": 3, "t": "系统告诉他「你忙的时候一天切 450 到 650 次应用」", "c": "AI / 科技", "tm": "12-02 15:51", "a": "dontbesilent", "n": "", "o": "「你切换应用非常频繁：忙的时候一天切 450 到 650 次」——他配了句「我靠😂」。这是 macOS 或者某个效率工具给出的使用报告，数字大到有点羞辱性。", "cm": ["@AmbitiousXU：草，原来 Cmd+Tab 可以快捷切换，我一直手拖，难怪三个屏幕都觉得不够用。", "@YinerIsCurious：把 Obsidian 和 Claude 都交给 Grok bot 管，就能省掉很多切换。", "@dontbesilent 自己跟了句「桌面」，配了张工作台照片。"], "th": "一天 500 次切换，按 8 小时算平均每分钟一次，这意味着注意力从来没有连续超过 60 秒。这个数字比任何「专注力下降」的论断都有说服力，而且它正好指出了 Agent 最真实的需求场景：不是替你写代码，是替你在应用之间搬东西。人肉在窗口间复制粘贴、对着三个 App 核对同一个数字，这些活儿的成本从来不体现在任何报表上，只体现在「今天又没干成什么事」。看这类数字的正确姿势不是自责，是把它当成待自动化的清单——切换最频繁的那两三个 App 之间，就是你的第一个 Agent 该接管的地方。", "l": 8, "rt": 0, "r": 4, "v": "2152", "u": "https://x.com/dontbesilent/status/2128034206987223306"}, {"i": 7, "t": "Agent 实时剪辑要进 Renoise，边录边剪这件事开始有产品了", "c": "AI / 科技", "tm": "12-02 13:44", "a": "berryxia", "n": "Berryxia.AI", "o": "「Agent live 实时自动化剪辑，不是酷炫的效果，是真的已经可以剪片子的那种。有幸之前看过这个效果，没想到马上就会在 Renoise 的产品中集成给用户免费使用，那真的可以说是把创作的门槛再次降低了。」要注意这是「期待上线」而不是已上线。", "cm": ["@rwadatax：这个要是真能边说边剪，那用来改口播就舒服了。", "@BlockVision_sp：问了个专业问题——实时剪是按画面内容切，还是跟着音频节拍走？「节奏这关最难过」。"], "th": "那位问「按内容切还是按节拍切」的评论者是懂行的，因为这就是自动剪辑真正的分水岭。按静音和停顿切（现在的常规做法）只是省了粗剪的力气，成片还是有机器味；按语义和节奏切才叫剪辑，而节奏判断依赖「这段想让人感觉到什么」，这是模型的弱项。所以「实时」这个词要谨慎听：实时更可能指处理链路实时，不是艺术判断实时。不过方向是对的——剪辑软件最后会变成一个「审片 + 微调」的界面，粗活全在录制时同步做完了。", "l": 5, "rt": 1, "r": 5, "v": "863", "u": "https://x.com/berryxia/status/2128002432714301725"}, {"i": 9, "t": "四个 Agent 同时跑之后，他的结论是「AI 时代人才是瓶颈」", "c": "AI / 科技", "tm": "12-02 15:36", "a": "huangyihe", "n": "", "o": "「接入剪映和即梦之后，豆包工作完胜 WorkBuddy。」隔了几分钟又补了一条更要紧的：「现在四个 Agent 工具同时在跑：Codex、Antigravity、Perplexity Computer / Teammates、Grok Bot。说实话，有点顾不过来了，好几个项目并行。AI 时代，人才是瓶颈。PS：Antigravity（Gemini 4 Neon）的编程能力完全没问题，可以作为主力。」", "cm": ["@MikeDuan_Vision：试了一段时间，即梦的积分消耗得飞快。", "另一条自己的跟评还给了个反直觉判断：办公人群价值低、开发难度大，「WorkBuddy 选错了」。", "热度很低（288 浏览），但内容是今天少见的「真实使用账本」。"], "th": "「四个 Agent 并行，人顾不过来」这句话大概是 2026 年最典型的工位状态。工具侧已经不缺能力，缺的是调度层：谁在跑什么、跑到哪、要不要接手，全靠人脑记。这也解释了为什么「编排器」这个话题最近这么热——它是被并行度逼出来的刚需。至于「办公人群价值低」的判断，反着想也成立：办公场景需求最杂、验收最软，恰恰是最难产品化的地方，所以先做的人最容易做成「能演示但不能交付」的 demo。", "l": 1, "rt": 0, "r": 2, "v": "288", "u": "https://x.com/huangyihe/status/2128030424278733277"}, {"i": 11, "t": "路透：腾讯明年 300 亿买卡预算要拿一半转国产，阿里字节也在跟", "c": "AI / 科技", "tm": "12-02 17:45", "a": "zhuanbidao", "n": "长坡厚雪", "o": "「路透社消息，腾讯明年原定砸 300 亿买英伟达的卡，现在居然要拿一半预算转给国产了，阿里和字节也在偷偷跟着转，大头全喂给华为了！以前是挤破头求着老美卖，现在这条路已经求也买不到了，现在是硬着头皮也要走国产替代了。」前面还加了一句总结：「需求重来都不会消失，只是从你的口袋转移到别人口袋里去了。」", "cm": ["@ColdWaterDai：唯一一条实质反驳——「国产卡能不能顶上还得看良率和生态，钱转过去不等于马上能用上。短期情绪先涨一波，真正兑现还得熬一阵子。」"], "th": "这条是转述路透、没有一手链接，得打折听，但它跟早报里那条「昇腾明年冲 300 万卡、卡在 HBM」是同一个故事的两面：需求端已经在改预算结构，供给端还卡在内存。真正值得盯的不是「买了多少张卡」，而是「国产卡的利用率」——如果买回去因为生态不兼容跑不满，那这笔预算是沉没的，而财报上看不出来。那位评论者的怀疑很专业：替代的瓶颈从来不是钱，是 CUDA 那二十年的软件惯性。", "l": 0, "rt": 0, "r": 1, "v": "98", "u": "https://x.com/zhuanbidao/status/2128062890544685334"}, {"i": 6, "t": "一段鹈鹕骑摩托的 3D 动画，花了 2.5 个「算力单位」", "c": "AI / 科技", "tm": "12-02 16:51", "a": "wshuyi", "n": "Wang Shuyi", "o": "「这段『鹈鹕骑摩托车』的 3D 动画，Antigravity 里的 Gemini Neon 自己写代码建模，再调用 Ultra 订阅附带的 Colab 云端显卡 Blender 渲染成片，不需要耗用本地算力。花了约 2.5 个算力单位（月赠送共 1000 个）。」", "cm": ["只有 1 条评论且是无关内容，这条的价值全在原文本身。"], "th": "这条被低估了。它展示的是一条完整闭环：模型自己写 Blender 脚本建模、自己调云端 GPU 渲染、把成片拿回来，人只负责提需求和验收。2.5 个算力单位这个数字才是关键——订阅制正在把「算力」变成一种像话费一样的日常计量单位，月赠 1000 个意味着这类任务一个月能做 400 次。当 3D 内容的边际成本降到这个量级，「会不会建模」就不再是门槛，「想不想得出来」才是。这一条也顺带说明了 Antigravity 最近的定位：它不再只是一个写代码的 IDE，而是个能调度云端资源的执行环境。", "l": 0, "rt": 0, "r": 0, "v": "415", "u": "https://x.com/wshuyi/status/2128049355269751267"}, {"i": 12, "t": "NotchPrompter：把提词窗口贴在摄像头旁边，视线就不用飘了", "c": "AI / 科技", "tm": "12-02 18:00", "a": "GitHub_Daily", "n": "GitHubDaily", "o": "「录口播时把稿子放在屏幕旁边，回看视频，眼睛一直在往一边瞟。提词的位置，我觉得比多几个功能重要。」NotchPrompter 是个开源的 Mac 悬浮提词器，把文字放在靠近屏幕顶部摄像头的位置，窗口一直置顶，看稿时视线不用移开太远。滚动速度、字号、字体和窗口位置都能调，支持语音触发，也能放到其他显示器；录屏时还能隐藏提词窗口。", "cm": ["只有 1 条评论，是作者自己另推的 Intel One Mono 字体，跟这条无关。"], "th": "「提词的位置比多几个功能重要」这句话是产品判断而不是功能描述。专业提词器贵的原因从来不是屏幕，是分光镜能让人「看着镜头说话」；而把文字贴在摄像头附近，是用一个取巧的办法逼近同一个效果——观众看到的眼神偏移从 30 度变成 5 度，可信度就不一样了。这类小工具的价值在于它暴露了一个被忽略的约束：录口播的人真正缺的不是功能，是「别让人看出我在念稿」。做 AI 视频、数字人这类应用时，同样的约束会反复出现。", "l": 0, "rt": 0, "r": 0, "v": "209", "u": "https://x.com/GitHub_Daily/status/2128066724738240966"}, {"i": 13, "t": "币安 18:00 上 Monad，还附了个「种子标签」", "c": "加密 / Web3", "tm": "12-02 15:08", "a": "binancezh", "n": "币安Binance华语", "o": "「币安将上市 Monad（MON）并为其添加种子标签。上线时间：2026 年 12 月 02 日 18:00（东八区时间）。」种子标签在币安的规则里意味着「早期项目、波动更大、风险更高」，不是荣誉徽章而是风险提示。", "cm": ["@spark888：情绪很复杂——「黑子说话！家人们熬出头了」，但紧接着问「不过上币安怎么拉不动盘啊？币安现货现在都不好使了嘛」。", "@seven_nad：已经把波段现货充进币安，多单平了反手开空。", "@monad_zw：另一条相关进展，Monad 的隐私结算（Private Settlement）上测试网，支持机构在独立环境里交易并保持与生态互通。"], "th": "「上币安」这件事的边际效应在肉眼可见地衰减——以前是拉盘的信号，现在评论区第一反应是「怎么拉不动」。这背后是流动性的结构变化：新币供应速度超过了增量资金，利好变成了出货窗口。种子标签算是交易所给自己留的一道免责，投资者该读成「这个标的允许你亏得更快」。真正值得关注的是那条隐私结算的进展，机构进场需要的从来不是更快的链，是「不让对手看到我仓位」的能力。", "l": 67, "rt": 5, "r": 24, "v": "1.71万", "u": "https://x.com/binancezh/status/2128023461343953345"}, {"i": 14, "t": "币安钱包上线「Meme 模式」：一键切换，不用转资金", "c": "加密 / Web3", "tm": "12-02 17:14", "a": "binancezh", "n": "币安Binance华语", "o": "「Meme 模式来了！想玩 Meme 币？一键切换，直接开冲！想切回原模式？再点一下，轻松搞定。不用转移资金，不用切换 App。现已上线币安钱包 App，前往『设置 > Meme 模式』即可开启。」", "cm": ["@lunlun1888：一句话戳穿——「真正的 meme 也没见你们扶持」。", "其余评论几乎全是引流链接（「看这里！！最新攻略！」这类），24 条里能读的不到 3 条，这一条的评论区基本可以跳过。"], "th": "把 Meme 交易做成一个「模式」，本质是把最有交易热情也最容易亏钱的那批用户留在自己 App 里，而不是让他们跑去 pump.fun 或者 TG 机器人。摩擦从「建钱包、转资金、换链」降到「点一下开关」，转化率会非常可观——同时风险提示的可见度也被同一个「点一下」压缩了。这类功能的产品逻辑无可指摘，但它的社会成本会滞后出现：当亏钱变得只差一次点击，投诉量是会在下一个下跌周期集中爆发的。", "l": 45, "rt": 2, "r": 47, "v": "1.15万", "u": "https://x.com/binancezh/status/2128055199571042724"}, {"i": 19, "t": "加密刘拆 Circle：三块业务各自都有短板，合起来才是护城河", "c": "加密 / Web3", "tm": "12-02 15:09", "a": "jiamiliu007", "n": "加密刘", "o": "「USDC 的优势是掌握了大量链上美元和流动性，但未来 Agent 成熟后，用户根本不关心自己用的什么稳定币，Agent 会选择最优路径执行——Agent 的发展本质上会削弱 USDC 铺的渠道和用户习惯，所以需要 Arc 和自己的支付网络建立壁垒。」CPN 支付能切入真实商业、对冲周期，但要面对 OUSD（背后是 Stripe、Visa、Mastercard）；Arc 是底层基础设施，单做一条公链没意义，需要 USDC 的资金、支付的真业务、RWA 的优质资产才能跑通。「单看每个板块都有短板，但一旦形成网络，护城河应该会很深。」短期跟 BTC 走，长期跟稳定币规模和应用场景走。", "cm": ["无有效评论（评论区是自己的另一条长文转发）。", "另一条同作者的补充：「传统加密正在转型，发币和炒币越来越难赚钱，会倒逼整个行业引入更多真实资产，对稳定币行业发展可能是好事。」"], "th": "这是今天加密板块里唯一真正有框架的一条。它提出了一个很少被认真对待的风险：稳定币的护城河是「用户习惯」，而 Agent 恰好没有习惯——它只比价、比路径、比滑点。如果未来支付由 Agent 发起，USDC 的品牌溢价会被抹平，能留下的只有「合规牌照 + 结算网络 + 资产端」，这正好解释了 Circle 为什么要自己建链、做支付网络。判断也很坦诚：护城河形成期财报不会好看。对研究稳定币的人来说，盯的指标应该从「发行量」换成「非交易类支付笔数」，那才是习惯有没有变成基础设施的证据。", "l": 3, "rt": 1, "r": 0, "v": "685", "u": "https://x.com/jiamiliu007/status/2128023776868896930"}, {"i": 16, "t": "加密做市商在批量出清，Auros 只是开头", "c": "加密 / Web3", "tm": "12-02 14:31", "a": "zhuanbidao", "n": "长坡厚雪", "o": "「大量加密做市商在收缩甚至关停，Auros 只是开头。之前几年做市这块好赚钱，不少团队靠着高收益订单过日子，没打磨实打实的交易能力。头部大玩家进场之后，普通做市商很难拼成本，留下来的基本就两条路：要么握着专属资源护城河，要么在一个细分赛道做到极致。行情如果一直低波动、量能起不来，后面还会继续出清，要盯后续期权市场份额的变化。」", "cm": ["无有效评论，纯观察。"], "th": "做市商是加密市场里最像「基础设施」也最像「周期股」的角色：牛市里靠返佣和高频订单躺着赚钱，波动收敛、交易所自己下场做市之后，中间层就被挤掉了。这条的因果讲得清楚——不是行情差导致出清，是「没有真实交易能力的团队本来就该出清」，行情只是提前了时间表。对普通人的含义很实际：做市商减少意味着盘口变薄、滑点变大、大单更容易砸穿，短线策略的回测结果会开始失真。", "l": 1, "rt": 0, "r": 0, "v": "199", "u": "https://x.com/zhuanbidao/status/2128014268117533160"}, {"i": 17, "t": "Robinhood 打通股票代币的实物申赎，只对机构做市商开放", "c": "加密 / Web3", "tm": "12-02 14:28", "a": "zhuanbidao", "n": "长坡厚雪", "o": "「Robinhood 直接打通股票代币实物申赎通道，通过 Alpaca 给合格做市商开放权限，可以股票、代币双向直接互转，不用中间换现金周转，整个跨市场流转效率直接拉快一截。这个口子只对机构做市商开放，普通散户碰不到。」他特意补了一句要紧的：「这玩意不算真实股票权益，只是代币化债务证券。」", "cm": ["无有效评论。"], "th": "代币化股票最大的老问题是「溢价/折价」：链上代币和真股票之间没有套利通道，价格靠情绪定价，偏离几个百分点是常态。实物申赎一开，做市商就能做真正的套利，价差被抹平，代币才第一次接近「股票」。这是把 RWA 从叙事推向基础设施的关键一步——不是又多了一个代币，是终于有了清算层。但那个免责说明必须放大看：你持有的不是股权，是发行方的债务凭证，真出问题时你排在债权人队伍里，不在股东名册上。", "l": 1, "rt": 0, "r": 0, "v": "359", "u": "https://x.com/zhuanbidao/status/2128013343273476177"}, {"i": 18, "t": "比特币 ETF 昨天净流出 3.14 亿，但拆开看资金在换手不是撤退", "c": "加密 / Web3", "tm": "12-02 14:33", "a": "zhuanbidao", "n": "长坡厚雪", "o": "「比特币 ETF 昨天净流出 3.144 亿，拆分看分化很明显：IBIT 抛得最多，FBTC、GBTC 反而有资金接，以太坊 ETF 这边几乎打平。一边出一边进，差值很小。资金不是统一方向，不同产品的资金偏好已经拉开，要盯接下来会不会持续分化。」", "cm": ["无有效评论。"], "th": "看 ETF 数据最容易犯的错就是只看净值那个数字。3.14 亿的净流出如果全来自 IBIT，而 FBTC、GBTC 在同一天有净流入，那说明的是「贝莱德客户在减仓、其他家的客户在接」，而不是「机构在撤离」。这种产品间的分化通常出现在市场方向不明的时候——有人止盈，有人抄底，两边都觉得自己在做正确的事。真正该警惕的信号是「全线净流出且以太坊同步失血」，那才是一次统一的风险偏好收缩。", "l": 1, "rt": 0, "r": 0, "v": "246", "u": "https://x.com/zhuanbidao/status/2128014669713719393"}, {"i": 20, "t": "不看好 Aster 的长期价值：它的优势是币安给的流量，而 Agent 会把渠道拆掉", "c": "加密 / Web3", "tm": "12-02 17:33", "a": "jiamiliu007", "n": "加密刘", "o": "「它现在最核心的优势，说白了就是币安给的流量。但等 Agent 真跑起来了，币安完全可以把各家链上永续合约平台都聚合钱包，让 Agent 自动比对流动性、手续费、滑点，选最优路径去下单。虽然币安不一定会这么做，但只要存在可能性，Aster 的长期投资逻辑就站不稳。一旦没有了币安的独家流量扶持，加上天量解锁，目前看不到长期上涨逻辑。其实不只是 Aster，很多依赖币安钱包独家入口的项目，都会存在风险——Agent 成熟，会削弱原本渠道优势。」", "cm": ["无有效评论。"], "th": "这条跟上一篇是同一个人在同一天给出的同一套逻辑，只是落点从稳定币换成了衍生品 DEX——都是「渠道型护城河在 Agent 面前会失效」。这个视角挺锋利：传统互联网的护城河是「用户不会走」，Agent 时代的护城河只能是「即使 Agent 想比价也比不出差别」（更深的流动性、更低的真实成本、独有的资产）。所以看项目的时候可以加一问：如果明天所有入口都变成 Agent 的中立比价器，它还剩下什么？答不上来的，估值里那块「渠道溢价」迟早要还回去。", "l": 1, "rt": 0, "r": 0, "v": "70", "u": "https://x.com/jiamiliu007/status/2128060043505369210"}, {"i": 15, "t": "币安明天把台股芯片三巨头挂成永续合约，24 小时 20 倍", "c": "加密 / Web3", "tm": "12-02 17:40", "a": "zhuanbidao", "n": "长坡厚雪", "o": "「币安合约，12 月 3 日陆续上线三只台股 TradFi 永续合约：10:35 联发科 MEDIATEKUSDT、10:40 鸿海 FOXCONNUSDT、10:45 日月光投控 ASEUSDT。全部 U 本位结算，最高杠杆 20 倍，支持 24/7 交易、多资产模式。都是半导体产业链核心标的，等于把台股芯片链放到加密合约盘里交易。」他自己的标题是「加密货币真的完蛋了」。", "cm": ["没有有效评论，这条是纯信息播报。"], "th": "这是今天最结构性的一条，虽然热度为零。交易所正在从「加密资产交易所」变成「全天候衍生品超市」：同一个 U 本位账户里可以交易 BTC、纳指、黄金、台股芯片股，周末不休市，杠杆 20 倍。对用户是方便，对监管是噩梦——一只在台北上市的股票，其价格发现被搬到了一条 24 小时不打烊的离岸合约盘上。真要说「加密货币完蛋了」，倒不如说它完成了使命：把 TradFi 的资产搬到链上交易，自己变成了管道。后面值得盯的是这类合约的资金费率会不会反过来影响现货开盘价。", "l": 0, "rt": 0, "r": 0, "v": "67", "u": "https://x.com/zhuanbidao/status/2128061772414500951"}, {"i": 21, "t": "币安官号发了句「人生是一场漫长的滚雪球」，今天互动最高", "c": "其他", "tm": "12-02 13:44", "a": "binancezh", "n": "币安Binance华语", "o": "「人生是一场漫长的滚雪球，找到值得坚持的方向，等待时间的复利。致敬沃伦 · 巴菲特🕯️」配图是一张黑白致敬海报。", "cm": ["评论区几乎没有实质讨论，24 条里大部分是「致敬巴菲特」「滚雪球了」的接龙，以及两条明显的广告注入（一个 AI 应用合集、一个沙特论坛的宣传）。", "唯一有点意思的是有人在评论区贴了自己做的合成图。"], "th": "交易所官号给一位公开说过「比特币是老鼠药」的人发致敬，这个动作本身比文案有意思。它说明加密行业已经不需要再跟巴菲特辩论了——那一代人正在退场，行业也已经过了需要他背书的阶段，剩下的是纯粹的礼节和一点心照不宣：他错过的那部分，恰好是这边全部的信仰。至于「滚雪球」这个词，被引用得太多，已经快失去原本的意思了，它原本讲的是「湿雪」和「长坡」两个条件，不是「坚持就有复利」。", "l": 313, "rt": 43, "r": 75, "v": "2.73万", "u": "https://x.com/binancezh/status/2128002237545038284"}, {"i": 22, "t": "加密刘写巴菲特：他的一生就是半部美国经济史", "c": "其他", "tm": "12-02 13:12", "a": "jiamiliu007", "n": "加密刘", "o": "「美国中产阶级崛起，他投资保险；信用消费普及，他投资美国运通；美国消费品牌全球化，他投资可口可乐；移动互联网时代，85 岁的他又开始投资苹果。」他给的核心结论是：「他最厉害的不止是踩中红利，而是能穿越一轮一轮周期，不被任何一个时代的成功困住。赚钱难，守财也难，能一直穿越周期，才是真的难。」", "cm": ["@ganluluo：「能穿越一轮一轮周期、不被任何一个时代的成功困住，这句说到点子上了。」", "评论区另一半是广告注入。"], "th": "这个框架比「股神」两个字有用得多：他把巴菲特的成功解释成「每次都押对了当时美国最赚钱的那条产业链」，而不是某种超越时代的直觉。这么一读，「能力圈」的含义就变了——不是「我懂什么」，而是「这个国家此刻最赚钱的事，我懂不懂」。最后那句对当下的映射才是他的真正用意：旧机会消失的同时新机会在孕育，人生不需要贪多，看懂几次大趋势就够。这话听着鸡汤，但放在一个刚经历两轮周期的行业里，其实是很硬的建议。", "l": 7, "rt": 0, "r": 5, "v": "326", "u": "https://x.com/jiamiliu007/status/2127994229817590116"}, {"i": 23, "t": "贝莱德的 2027 展望：别再只看「堆了多少算力」，要看每单位算力挣了多少钱", "c": "其他", "tm": "12-02 14:36", "a": "zhuanbidao", "n": "长坡厚雪", "o": "「之前那套供给稀缺的宏观逻辑在变，AI 会推着市场在稀缺和供给过剩之间来回切换。光堆算力消耗不算数，要看单位算力能不能产出真实收益。预期美国增速放缓到 2%，10 年期美债收益率大概率守住 5% 以上。主线方向很清晰：优先押能把 AI 兑现成收入的落地公司，同时吃高利率下债券的票息收益，还要留足流动性应对宏观切换。」", "cm": ["@SunspotAlgo：算力堆得再猛，最后也得看账单上有没有真金白银。", "@imocone：问了个很现实的问题——美债要是一直在 5% 以上，美国房贷利率是不是也下不来？"], "th": "「单位算力的真实收益」是这份展望里最该被记住的一句话，因为它给 AI 板块提供了一个可证伪的估值锚：以前买的是「算力增长」，以后买的是「每块钱算力产生的收入」。这跟我昨天早报里 Marvell 那份「指引超预期、盘后照样跌」的财报正好互文——市场已经开始按兑现能力定价，而不是按叙事定价。另一个值得记住的是「在稀缺和过剩之间来回切换」：AI 不像石油那样是单向稀缺，它会一边制造稀缺（先进制程、电力）一边制造过剩（模型能力、推理价格），所以这轮周期的波动会比以往更频繁，仓位管理比方向判断更重要。", "l": 2, "rt": 0, "r": 3, "v": "419", "u": "https://x.com/zhuanbidao/status/2128015386729963892"}, {"i": 24, "t": "巴菲特六年前收下的那 1 枚 BTC 和 193 万枚 TRX，一直没动过", "c": "其他", "tm": "12-02 14:21", "a": "zhuanbidao", "n": "长坡厚雪", "o": "「这个标记巴菲特的地址，一直没动。当初拿到手的时候 BTC 八千多，TRX 合计三万多美元，放到现在，这笔账面已经冲到五十多万。我还以为早就转手了，没想到就静静躺在链上放着。他本人一直公开不看好加密，这波持仓，有意思——到底是本人收下，还是单纯一个标记地址，这点要区分开。」", "cm": ["无有效评论。"], "th": "这条的乐趣在于反差：一个说「比特币是老鼠药」的人，名下地址里躺着一枚比特币六年没动，账面从 8000 涨到五十多万。但作者最后那句自我修正才是专业的地方——链上标签经常被误认，这枚币很可能来自 2019 年孙宇晨那场慈善午餐的赠礼，之后一直由某个托管地址持有，只能算「与巴菲特相关的地址」，不能算「巴菲特的仓位」。传播的时候把这两件事混为一谈，就是典型的数据污染。真正可确认的只有一件事：他没卖，但那也可能只是因为他从来不知道它在那儿。 > 本轮说明：5 小时窗口内符合条件的内容只有 55 条，明显比昨天稀；长坡厚雪（新闻聚合型账号）独自贡献了 7 条不同主题的条目，为凑满 25 条在其上放宽了每人上限，其余作者仍限 2~3 条。多条推文的评论区被广告注入占据（Explee、AI 应用合集、引流链接），已在条目内标注。", "l": 1, "rt": 0, "r": 0, "v": "531", "u": "https://x.com/zhuanbidao/status/2128011635436707952"}];
+  const byIdx = {}; DATA.forEach(p => { byIdx[p.i] = p; });
+  const esc = s => (s || "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const rich = s => esc(s)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/@([A-Za-z0-9_]{2,})/g, '<span class="h">@$1</span>');
+  const fmt = n => !n ? "0" : (n >= 10000 ? (n / 10000).toFixed(1).replace(/\.0$/, "") + "万" : n.toLocaleString());
+
+  const drw = document.getElementById("drw");
+  const dbg = document.getElementById("dbg");
+  let last = null;
+
+  function open(i, src) {
+    const p = byIdx[i];
+    if (!p) return;
+    last = src || null;
+    document.getElementById("dcat").textContent = p.c;
+    document.getElementById("dtime").textContent = p.tm;
+    document.getElementById("dtitle").textContent = p.t;
+    document.getElementById("dmeta").innerHTML =
+      '<span class="d-by">@' + esc(p.a || "") + (p.n ? " " + esc(p.n) : "") + "</span>" +
+      "<span><b>" + fmt(p.l) + "</b> 赞</span>" +
+      "<span><b>" + fmt(p.rt) + "</b> 转发</span>" +
+      "<span><b>" + fmt(p.r) + "</b> 回复</span>" +
+      "<span><b>" + esc(p.v || "—") + "</b> 浏览</span>" +
+      "<span><b>" + p.cm.length + "</b> 条精选评论</span>";
+    document.getElementById("dorig").textContent = p.o || "（原文为空）";
+    document.getElementById("dcm").innerHTML = p.cm.length
+      ? p.cm.map(c => {
+          const m = c.match(/^(@[A-Za-z0-9_]+)\s*[:：]\s*(.*)$/);
+          return m
+            ? '<li><span class="h">' + esc(m[1]) + "</span><span>" + rich(m[2]) + "</span></li>"
+            : "<li><span>" + rich(c) + "</span></li>";
+        }).join("")
+      : '<li><span style="color:var(--ink-3)">这条没有值得摘的评论。</span></li>';
+    document.getElementById("dth").innerHTML = rich(p.th) || "—";
+    document.getElementById("dlink").href = p.u || "#";
+    drw.classList.add("on"); dbg.classList.add("on");
+    drw.setAttribute("aria-hidden", "false");
+    document.body.classList.add("locked");
+    drw.querySelector(".d-body").scrollTop = 0;
+  }
+
+  function close() {
+    drw.classList.remove("on"); dbg.classList.remove("on");
+    drw.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("locked");
+    if (last) last.focus();
+  }
+
+  document.querySelectorAll(".card,.lead").forEach(c => {
+    const go = () => open(c.dataset.i, c);
+    c.addEventListener("click", e => { if (e.target.closest("a")) return; go(); });
+    c.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
+    });
+  });
+  document.getElementById("dclose").addEventListener("click", close);
+  dbg.addEventListener("click", close);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+
+  document.querySelectorAll(".batch").forEach(b => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll(".batch").forEach(x => x.classList.remove("on"));
+      b.classList.add("on");
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
