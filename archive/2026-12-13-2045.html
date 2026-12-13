@@ -1,0 +1,1134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intelligence · 12.13 · 晚报</title>
+<style>
+/* ============================================================
+   Personal Intelligence Briefing
+   视觉世界：情报分析员的软木板
+   信息不是列表，是被钉住的、有重叠的、被批注过的物件
+   —— 视觉锚点来自数据本身，不是配图
+   ============================================================ */
+
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;600;900&display=swap");
+
+:root{
+  --board:#C4B49A;
+  --board-hi:#D6C9B0;
+  --board-lo:#AC9A7C;
+  --paper:#FCFBF7;
+  --paper-warm:#F7F2E5;
+  --paper-aged:#EFE8D5;
+  --ink:#191917;
+  --ink-2:#44433F;
+  --ink-3:#78766D;
+  --moss:#556B4C;
+  --moss-bright:#7D9468;
+  --rust:#B04A2E;
+  --amber:#D9A441;
+  --tape:rgba(255,253,246,.5);
+  --serif:"Fraunces","Noto Serif SC","Songti SC",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",sans-serif;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:
+    radial-gradient(ellipse 110% 70% at 15% -5%, var(--board-hi), transparent 55%),
+    radial-gradient(ellipse 90% 80% at 90% 105%, var(--board-lo), transparent 50%),
+    var(--board);
+  background-attachment:fixed;
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.72;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(0,0,0,.07) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 70% 60%, rgba(0,0,0,.05) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 40% 80%, rgba(255,255,255,.09) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 90% 20%, rgba(255,255,255,.07) 0 1px, transparent 1.5px);
+  background-size:6px 6px,9px 9px,11px 11px,7px 7px;
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse at center, transparent 35%, rgba(70,50,20,.22) 100%);
+}
+
+.wrap{position:relative;z-index:1;max-width:1520px;margin:0 auto;padding:40px 34px 48px;
+  min-height:100vh;display:flex;flex-direction:column}
+.grid,.notes-strip,.lead,.batches,.masthead{flex:0 0 auto}
+.desk-foot{margin-top:auto}
+
+/* ---------- 名牌 ---------- */
+
+.masthead{
+  display:flex;align-items:flex-end;gap:26px;flex-wrap:wrap;
+  margin-bottom:34px;padding-bottom:20px;
+  border-bottom:2px solid rgba(25,25,23,.2);
+}
+.mast-name{font-family:var(--serif);font-size:42px;font-weight:900;line-height:.92;
+  letter-spacing:-.035em;color:var(--ink)}
+.mast-sub{font-family:var(--mono);font-size:10px;letter-spacing:.16em;
+  color:rgba(25,25,23,.55);margin-top:8px}
+.mast-date{margin-left:auto;text-align:right;font-family:var(--serif);font-weight:600;line-height:1}
+.mast-date .d{font-size:34px;letter-spacing:-.02em}
+.mast-date .w{font-family:var(--mono);font-size:10px;letter-spacing:.14em;
+  color:rgba(25,25,23,.6);margin-top:6px}
+
+/* ---------- 批次夹子 ---------- */
+
+.batches{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:40px}
+.batches-label{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;
+  color:rgba(25,25,23,.45);margin-right:4px}
+.batch{
+  position:relative;padding:7px 15px 8px;
+  background:var(--paper-warm);
+  border:1px solid rgba(25,25,23,.14);
+  box-shadow:0 2px 0 rgba(0,0,0,.07), 0 1px 3px rgba(0,0,0,.05);
+  font-family:var(--mono);font-size:11.5px;color:var(--ink-2);
+  cursor:pointer;transition:transform .15s, box-shadow .15s;
+}
+.batch::before{
+  content:"";position:absolute;top:-4px;left:50%;transform:translateX(-50%) rotate(-1deg);
+  width:20px;height:7px;background:var(--tape);box-shadow:0 1px 1px rgba(0,0,0,.06);
+}
+.batch:hover{transform:translateY(-2px);box-shadow:0 4px 0 rgba(0,0,0,.09), 0 3px 8px rgba(0,0,0,.07)}
+.batch.on{background:var(--ink);color:var(--paper);border-color:var(--ink);transform:translateY(-2px)}
+.batch.on::before{background:rgba(217,164,65,.75)}
+
+/* ---------- 头条：钉住的大卡 ---------- */
+
+.lead{
+  position:relative;
+  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+  background:var(--paper);
+  box-shadow:0 1px 0 rgba(0,0,0,.05), 0 10px 30px rgba(60,40,10,.16), 0 3px 8px rgba(60,40,10,.08);
+  margin-bottom:22px;
+  transform:rotate(-.3deg);
+}
+.lead::before{
+  content:"";position:absolute;top:-13px;left:34px;
+  width:92px;height:25px;background:var(--tape);
+  box-shadow:0 2px 4px rgba(0,0,0,.09);transform:rotate(-2.5deg);z-index:3;
+}
+.lead::after{
+  content:"";position:absolute;bottom:-12px;right:48px;
+  width:70px;height:22px;background:var(--tape);
+  box-shadow:0 2px 3px rgba(0,0,0,.07);transform:rotate(1.8deg);z-index:3;
+}
+
+/* 头条左侧：数据可视化面板 */
+.lead-viz{
+  position:relative;padding:30px 30px 26px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.5), transparent 40%),
+    var(--paper-warm);
+  border-right:1px solid rgba(25,25,23,.1);
+  display:flex;flex-direction:column;gap:16px;
+}
+.viz-kicker{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:var(--ink-3)}
+
+.viz-score{
+  display:flex;align-items:flex-end;gap:10px;
+  font-family:var(--serif);line-height:.85;
+}
+.viz-score .n{font-size:88px;font-weight:900;letter-spacing:-.05em;color:var(--ink)}
+.viz-score .of{font-family:var(--mono);font-size:11px;color:var(--ink-3);padding-bottom:10px}
+
+.viz-bar{
+  position:relative;height:8px;background:rgba(25,25,23,.1);overflow:hidden;
+}
+.viz-bar i{position:absolute;inset:0;width:92%;background:var(--moss);display:block}
+.viz-bar::after{
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg, transparent 0 9%, rgba(25,25,23,.12) 9% 10%);
+}
+
+.viz-row{display:flex;justify-content:space-between;align-items:baseline;
+  padding-top:9px;border-top:1px solid rgba(25,25,23,.1);font-size:12px;color:var(--ink-3)}
+.viz-row b{font-family:var(--mono);font-size:15px;color:var(--ink);font-weight:500}
+
+/* 迷你趋势：用条形模拟互动分布 */
+.spark{display:flex;align-items:flex-end;gap:3px;height:44px;margin-top:2px}
+.spark i{flex:1;background:rgba(85,107,76,.35);display:block;min-height:3px}
+.spark i.hi{background:var(--moss)}
+
+.lead-body{padding:34px 36px 30px;display:flex;flex-direction:column;gap:13px}
+.lead-eyebrow{display:flex;align-items:center;gap:12px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--ink-3)}
+.lead-eyebrow .rule{flex:1;height:1px;background:rgba(25,25,23,.14)}
+.lead-title{
+  font-family:var(--serif);font-size:clamp(28px,3vw,40px);font-weight:900;
+  line-height:1.16;letter-spacing:-.028em;margin:0;color:var(--ink);
+}
+.lead-sum{font-size:15px;line-height:1.88;color:var(--ink-2);margin:0;max-width:33em}
+.lead-foot{
+  margin-top:auto;padding-top:16px;border-top:1px solid rgba(25,25,23,.12);
+  display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;
+  font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+}
+.lead-foot b{color:var(--ink);font-weight:500}
+.lead-open{margin-left:auto;font-family:var(--sans);font-size:12.5px;font-weight:600;
+  color:var(--moss);cursor:pointer;border-bottom:1.5px solid var(--moss);padding-bottom:1px}
+
+/* ---------- 主体网格：不对称 ---------- */
+
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:24px 20px;align-items:start;margin-bottom:8px}
+
+.card{
+  position:relative;background:var(--paper);cursor:pointer;
+  box-shadow:0 1px 0 rgba(0,0,0,.05), 0 7px 20px rgba(60,40,10,.13), 0 2px 4px rgba(60,40,10,.06);
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+.card:hover{
+  transform:translateY(-5px) rotate(0deg) !important;
+  box-shadow:0 2px 0 rgba(0,0,0,.05), 0 16px 38px rgba(60,40,10,.2), 0 5px 10px rgba(60,40,10,.09);
+}
+.card::before{
+  content:"";position:absolute;top:-9px;left:50%;z-index:2;
+  width:52px;height:17px;background:var(--tape);
+  box-shadow:0 1px 3px rgba(0,0,0,.07);
+}
+.card:nth-child(2n)::before{transform:translateX(-50%) rotate(2.2deg)}
+.card:nth-child(3n)::before{transform:translateX(-50%) rotate(-2.8deg);left:38%}
+.card:nth-child(5n)::before{transform:translateX(-50%) rotate(1.4deg);left:64%}
+
+/* 尺寸分级：8+4、6+6、4+4 各成一行，最小 4 栏（≈1/3 宽），不再出现 3 栏窄卡 */
+.card.s-a{grid-column:span 8;transform:rotate(.35deg)}
+.card.s-b{grid-column:span 4;transform:rotate(-.45deg)}
+.card.s-c{grid-column:span 6;transform:rotate(.28deg)}
+.card.s-d{grid-column:span 6;transform:rotate(-.32deg)}
+.card.s-e{grid-column:span 4;transform:rotate(.4deg)}
+.card.s-f{grid-column:span 4;transform:rotate(-.5deg)}
+.card.s-g{grid-column:span 4;transform:rotate(.45deg)}
+.card.s-h{grid-column:span 4;transform:rotate(-.28deg)}
+.card.s-i{grid-column:span 4;transform:rotate(.32deg)}
+
+.card-body{padding:22px 22px 20px}
+.card.s-f .card-body,.card.s-g .card-body,.card.s-h .card-body,.card.s-i .card-body{padding:20px 20px 18px}
+
+.card-meta{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 9px;margin-bottom:8px;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;color:var(--ink-3)}
+.card-score{font-weight:500;color:var(--moss)}
+.card-cat{color:var(--ink-2)}
+.card-author{
+  color:var(--moss);font-weight:600;font-size:12.5px;letter-spacing:0;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.card-author::before{content:"· ";color:var(--ink-3);font-weight:400}
+.card-time{margin-left:auto;white-space:nowrap}
+.lead-by{
+  font-family:var(--mono);font-size:11px;letter-spacing:.03em;color:var(--ink-2);
+  font-weight:500;white-space:nowrap;
+}
+
+.card-title{font-family:var(--serif);font-weight:600;line-height:1.34;
+  letter-spacing:-.014em;margin:0 0 8px;color:var(--ink)}
+.card.s-a .card-title{font-size:23px}
+.card.s-b .card-title{font-size:19px}
+.card.s-c .card-title{font-size:19px}
+.card.s-d .card-title{font-size:17.5px}
+.card.s-e .card-title{font-size:16px}
+.card.s-f .card-title{font-size:16px}
+.card.s-g .card-title,.card.s-h .card-title{font-size:14.5px}
+.card.s-i .card-title{font-size:14.5px}
+
+.card-sum{font-size:13.5px;line-height:1.72;color:var(--ink-2);margin:0 0 12px;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card.s-e .card-sum,.card.s-f .card-sum,.card.s-g .card-sum,.card.s-h .card-sum,.card.s-i .card-sum{
+  -webkit-line-clamp:2;font-size:12.5px}
+
+/* 每张卡底部的「证据条」 */
+.card-evidence{
+  display:flex;gap:14px;align-items:baseline;
+  padding-top:10px;border-top:1px solid rgba(25,25,23,.1);
+  font-family:var(--mono);font-size:9.5px;color:var(--ink-3);
+}
+.card-evidence b{color:var(--ink-2);font-weight:500}
+.evidence-dot{width:5px;height:5px;border-radius:50%;background:var(--moss);display:inline-block;
+  margin-right:4px;vertical-align:middle}
+
+/* 手写批注 */
+.scribble{
+  position:absolute;z-index:3;
+  font-family:var(--mono);font-size:9px;letter-spacing:.05em;color:var(--rust);
+  background:rgba(255,250,232,.94);padding:2px 7px;
+  box-shadow:0 1px 3px rgba(0,0,0,.12);
+  transform:rotate(-3.5deg);white-space:nowrap;
+}
+.scribble.tr{top:-13px;right:14px}
+.scribble.bl{bottom:-11px;left:18px;transform:rotate(2.4deg)}
+.scribble.tl{top:-12px;left:14px;transform:rotate(3deg)}
+
+/* ---------- 观点便签 ---------- */
+
+.notes-strip{margin:52px 0 0;padding-top:32px;border-top:2px solid rgba(25,25,23,.2)}
+.notes-head{display:flex;align-items:baseline;gap:16px;margin-bottom:20px}
+.notes-head h2{font-family:var(--serif);font-size:27px;font-weight:900;
+  letter-spacing:-.025em;margin:0}
+.notes-head .count{font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
+
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:16px}
+.note{
+  position:relative;padding:17px 17px 15px;
+  font-size:12.8px;line-height:1.68;color:var(--ink-2);
+  box-shadow:0 3px 10px rgba(60,40,10,.13), 0 1px 2px rgba(0,0,0,.06);
+}
+.note::before{
+  content:"";position:absolute;top:-8px;left:50%;transform:translateX(-50%) rotate(-2deg);
+  width:44px;height:15px;background:var(--tape);
+}
+.note.yellow{background:#F5E7A3;transform:rotate(-1.4deg)}
+.note.blue{background:#CCDDE3;transform:rotate(1deg)}
+.note.pink{background:#EED2CB;transform:rotate(-.7deg)}
+.note.green{background:#D5E0C8;transform:rotate(1.6deg)}
+.note.yellow:nth-child(2){transform:rotate(.9deg)}
+.note.blue:nth-child(3){transform:rotate(-1.2deg)}
+
+.note-tag{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.15em;
+  color:rgba(25,25,23,.48);margin-bottom:5px}
+.note b{display:block;font-family:var(--serif);font-size:13.5px;font-weight:600;
+  color:var(--ink);margin-bottom:4px}
+.note .n{display:block;margin-top:9px;padding-top:7px;border-top:1px solid rgba(25,25,23,.1);
+  font-family:var(--mono);font-size:9px;letter-spacing:.04em;color:rgba(25,25,23,.45)}
+
+/* ---------- 底部 ---------- */
+
+.desk-foot{
+  margin-top:58px;padding-top:22px;border-top:1px solid rgba(25,25,23,.16);
+  display:flex;gap:26px;align-items:baseline;flex-wrap:wrap;
+  font-family:var(--mono);font-size:10.5px;color:rgba(25,25,23,.55);
+}
+.desk-foot b{color:var(--ink);font-weight:500}
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width:1180px){
+  .card.s-a,.card.s-b{grid-column:span 12}
+  .card.s-c,.card.s-d,.card.s-e{grid-column:span 6}
+  .card.s-f,.card.s-g,.card.s-h,.card.s-i{grid-column:span 6}
+}
+@media (max-width:860px){
+  .wrap{padding:28px 16px 70px}
+  .masthead{gap:14px;margin-bottom:26px}
+  .mast-name{font-size:30px}
+  .mast-date .d{font-size:26px}
+  .batches{gap:7px;margin-bottom:30px}
+  .batch{padding:6px 11px 7px;font-size:10.5px}
+  .lead{grid-template-columns:1fr}
+  .lead-viz{border-right:0;border-bottom:1px solid rgba(25,25,23,.1);padding:24px 22px}
+  .viz-score .n{font-size:64px}
+  .lead-body{padding:26px 22px}
+  .card.s-a,.card.s-b,.card.s-c,.card.s-d,.card.s-e,.card.s-f,.card.s-g,.card.s-h,.card.s-i{grid-column:span 12}
+  .card,.lead{transform:none !important}
+  .scribble{display:none}
+  .notes{grid-template-columns:1fr 1fr}
+}
+@media (max-width:520px){
+  .notes{grid-template-columns:1fr}
+  .card-title{font-size:17px !important}
+}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important;animation:none !important}
+  .card:hover,.batch:hover{transform:none !important}
+}
+:focus-visible{outline:2px solid var(--moss);outline-offset:3px}
+
+/* ---------- 总览条（build-desk 新增）---------- */
+
+.overview-strip{
+  position:relative;margin:0 0 26px;padding:18px 22px 18px 24px;
+  background:var(--paper-warm);
+  box-shadow:0 2px 8px rgba(60,40,10,.08);
+  transform:rotate(-.2deg);
+}
+.overview-strip::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--moss);
+}
+.overview-strip::after{
+  content:"";position:absolute;top:-8px;right:30px;
+  width:46px;height:15px;background:var(--tape);
+  box-shadow:0 1px 2px rgba(0,0,0,.06);transform:rotate(2deg);
+}
+.ov-label{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;
+  color:var(--ink-3);margin-bottom:8px;
+}
+.ov-text{
+  margin:0;font-family:var(--serif);font-size:16.5px;line-height:1.95;
+  color:var(--ink);max-width:46em;
+}
+
+/* ---------- 卡片原推链接 ---------- */
+
+.card-link{
+  margin-left:auto;font-family:var(--mono);font-size:9.5px;
+  color:var(--moss);text-decoration:none;
+  border-bottom:1px solid rgba(85,107,76,.4);padding-bottom:1px;
+}
+.card-link:hover{border-bottom-color:var(--moss)}
+
+/* ---------- 头条原推链接 ---------- */
+
+.lead-open{
+  text-decoration:none;
+}
+
+/* ---------- 便签里的长标题 ---------- */
+
+.note b{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+
+@media (max-width:860px){
+  .overview-strip{padding:16px 18px 16px 20px;transform:none}
+  .ov-text{font-size:15px}
+}
+
+/* ---------- 板块分隔条 ---------- */
+
+.sec{margin:38px 0 4px}
+.sec:first-of-type{margin-top:46px}
+.sec-head{display:flex;align-items:center;gap:14px;margin:0 6px 18px}
+.sec-no{
+  font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--paper);
+  background:var(--rust);padding:3px 7px 2px;border-radius:1px;transform:rotate(-1.6deg);
+}
+.sec-name{
+  font-family:var(--serif);font-size:27px;font-weight:900;margin:0;letter-spacing:-.01em;
+  color:var(--ink);
+}
+.sec-rule{flex:1;height:2px;background:rgba(25,25,23,.45)}
+.sec-count{
+  font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:rgba(25,25,23,.55);
+  text-transform:uppercase;
+}
+.card-more{
+  margin-left:auto;font-family:var(--sans);font-size:11.5px;font-weight:600;
+  color:var(--moss);opacity:.7;transition:opacity .15s,transform .15s;
+}
+.card:hover .card-more{opacity:1;transform:translateX(2px)}
+.card,.lead{cursor:pointer}
+
+/* ---------- 详情抽屉 ---------- */
+
+.drawer-bg{
+  position:fixed;inset:0;background:rgba(32,26,18,.44);
+  opacity:0;pointer-events:none;transition:opacity .22s ease;z-index:60;
+}
+.drawer-bg.on{opacity:1;pointer-events:auto}
+
+.drawer{
+  position:fixed;top:0;right:0;height:100%;width:min(640px,94vw);z-index:61;
+  background:var(--paper);display:flex;flex-direction:column;
+  transform:translateX(103%);transition:transform .3s cubic-bezier(.22,.8,.3,1);
+  box-shadow:-22px 0 60px rgba(18,14,8,.32);
+  border-left:1px solid rgba(25,25,23,.14);
+}
+.drawer.on{transform:none}
+
+.d-top{display:flex;align-items:center;gap:10px;padding:20px 28px 0}
+.d-cat{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--rust);border:1px solid rgba(176,74,46,.38);padding:3px 8px 2px;border-radius:1px;
+}
+.d-time{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--ink-3)}
+.d-close{
+  margin-left:auto;border:0;background:transparent;color:var(--ink-3);
+  font-size:16px;line-height:1;cursor:pointer;padding:6px 8px;border-radius:3px;
+}
+.d-close:hover{background:rgba(25,25,23,.06);color:var(--ink)}
+
+.d-title{
+  font-family:var(--serif);font-size:28px;font-weight:900;line-height:1.34;
+  letter-spacing:-.01em;margin:16px 28px 0;color:var(--ink);
+}
+.d-meta{
+  display:flex;flex-wrap:wrap;gap:6px 16px;margin:16px 28px 0;padding-bottom:16px;
+  border-bottom:2px solid rgba(25,25,23,.55);
+  font-family:var(--mono);font-size:10px;letter-spacing:.05em;color:var(--ink-3);
+}
+.d-meta b{color:var(--ink);font-weight:500;font-size:12px;margin-right:3px}
+.d-meta .d-by{color:var(--moss);font-weight:600;font-size:12.5px;letter-spacing:0}
+
+.d-body{padding:22px 28px 10px;overflow-y:auto;flex:1;overscroll-behavior:contain}
+.d-sec{margin-bottom:26px}
+.d-sec-h{
+  display:flex;align-items:center;gap:9px;margin-bottom:10px;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3);
+}
+.d-sec-h::after{content:"";flex:1;height:1px;background:rgba(25,25,23,.13)}
+.d-orig{
+  font-family:var(--serif);font-size:17.5px;line-height:1.92;color:var(--ink);
+  margin:0;white-space:pre-wrap;
+}
+.d-cm{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.d-cm li{display:flex;gap:10px;font-size:14px;line-height:1.75;color:var(--ink-2)}
+.d-cm .h{
+  flex:0 0 auto;max-width:132px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-family:var(--mono);font-size:11.5px;color:var(--moss);padding-top:2px;
+}
+.d-cm strong{color:var(--ink);font-weight:600}
+.d-th{
+  font-family:var(--sans);font-size:14.5px;line-height:1.95;color:var(--ink-2);margin:0;
+  background:var(--paper-warm);border-left:3px solid var(--rust);padding:15px 17px;
+}
+.d-th strong{color:var(--ink);font-weight:700}
+.d-foot{padding:14px 28px 22px;border-top:1px solid rgba(25,25,23,.12);background:var(--paper)}
+.d-foot a{
+  font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--moss);text-decoration:none;
+}
+.d-foot a:hover{text-decoration:underline}
+
+body.locked{overflow:hidden}
+
+@media (max-width:760px){
+  .drawer{width:100%}
+  .d-title{font-size:22px;margin:12px 20px 0}
+  .d-top{padding:16px 20px 0}
+  .d-meta{margin:12px 20px 0}
+  .d-body{padding:18px 20px 8px}
+  .sec-name{font-size:21px}
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div>
+      <div class="mast-name">Intelligence</div>
+      <div class="mast-sub">PERSONAL BRIEFING · 情报桌 · 晚报</div>
+    </div>
+    <div class="mast-date">
+      <div class="d">12.13</div>
+      <div class="w">周日 · 2026</div>
+    </div>
+  </header>
+
+  <div class="batches">
+    <span class="batches-label">批次</span>
+    <button class="batch">09:00</button>
+    <button class="batch">13:00</button>
+    <button class="batch on">18:00</button>
+    <button class="batch">22:00</button>
+  </div>
+
+  <section class="overview-strip">
+    <div class="ov-label">今日总览</div>
+    <p class="ov-text">今天下午至晚间，中文与海外科技圈几乎被「GPT-6.3 Astra」的深度实测和商业策略刷屏：OpenAI Codex 负责人 Tibo 先放风「3 倍额度永久有效」，再直接派发 500 个 Pro 100 免费月卡承接开发者 FOMO；实测层面一边是卡兹克重建圆明园、归藏连续 6 小时纯代码跑出无限地图机甲游戏、oil-oil 用 Orca 养出周产 20 至 30 条视频的「蟹Bro」，另一边也出现关键降温信号——归藏「听打字声辨字」的爆款实测在他人复现失败后暴露出模型疑似偷读本机上下文的「作弊」风险。与此同时，人机协作的深水区讨论明显升温，dontbesilent 提出从「提示词工程」走向「2 亿字个人上下文 + Agent 自主提目标与验收」的五阶段模型，Orange AI 与向阳乔木则分别从「生产关系失配」与「许愿资格焦虑」切入反思工具狂飙下的人类位置。加密板块聚焦两条结构性信号：神鱼系 AI Agent 提前转移托管 3760 万美元高危 KAS 引发「链上主动救援」权责争议，以及币安上线港股市场入口对山寨币流动性带来的新一轮抽血。</p>
+  </section>
+
+
+  <article class="lead" data-i="2" tabindex="0" role="button">
+    <div class="lead-viz">
+      <div class="viz-kicker">IMPORTANCE / 重要性</div>
+      <div class="viz-score">
+        <span class="n">70</span>
+        <span class="of">/ 100</span>
+      </div>
+      <div class="viz-bar"><i style="width:70%"></i></div>
+      <div class="spark">
+        <i style="height:22%"></i><i style="height:38%"></i><i style="height:30%"></i>
+        <i style="height:64%"></i><i class="hi" style="height:100%"></i><i style="height:82%"></i>
+        <i style="height:48%"></i><i style="height:34%"></i><i style="height:26%"></i>
+        <i style="height:18%"></i><i style="height:12%"></i><i style="height:8%"></i>
+      </div>
+      <div class="viz-row"><span>赞</span><b>354</b></div>
+      <div class="viz-row"><span>转发</span><b>25</b></div>
+      <div class="viz-row"><span>评论</span><b>94</b></div>
+      <div class="viz-row"><span>浏览</span><b>9.48万</b></div>
+    </div>
+    <div class="lead-body">
+      <div class="lead-eyebrow">
+        <span>AI / 科技</span>
+        <span class="rule"></span>
+        <span class="lead-by">@op7418 歸藏 · 12-13 14:31</span>
+      </div>
+      <h1 class="lead-title">⚡ 归藏实测 GPT-6.3 Astra「听打字声辨字」引爆围观，交叉复现反转提示疑似「本机作弊」</h1>
+      <p class="lead-sum">归藏先发布实测称「太恐怖了！GPT-6.3 Astra 真能根据打字的声音判断正在打什么字」，且输入内容是完全随机敲击、非任何现成文本；但在后续自查补充中，他将同一段音频发给两位朋友测试，两人均无法复现该结果，</p>
+      <div class="lead-foot">
+        <span><b>3</b> 条评论</span>
+        <span><b>243</b> 字解读</span>
+        <span class="lead-open">展开全文 ›</span>
+      </div>
+    </div>
+  </article>
+
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-no">01</span>
+      <h2 class="sec-name">AI / 科技</h2>
+      <span class="sec-rule"></span>
+      <span class="sec-count">16 条</span>
+    </div>
+    <div class="grid">
+      <article class="card s-a" data-i="0" tabindex="0" role="button" aria-label="⚡ OpenAI Codex 负责人 Tibo 派发 500 个 Pro 100 免费月卡，正面承接 GPT-6.3 Astra 破圈 FOMO">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">95</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@thsottiaux Tibo</span>
+            <span class="card-time">12-13 13:21</span>
+          </div>
+          <h3 class="card-title">⚡ OpenAI Codex 负责人 Tibo 派发 500 个 Pro 100 免费月卡，正面承接 GPT-6.3 Astra 破圈 FOMO</h3>
+          <p class="card-sum">OpenAI Codex 负责人 Tibo（）发文称，如果你因为 GPT-6.3 Astra 产生 FOMO、觉得自己选错了订阅档位，可以直接私信他，他手头有 500 个「ChatGPT Pro 100」一个月免费兑换码可赠送体验。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>1.7万 赞</span>
+            <span><b>820</b> 转</span>
+            <span><b>3</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-b" data-i="6" tabindex="0" role="button" aria-label="AI 3D 渲染榨干本地算力与存储：碎片化节点难用渲染农场，只能自堆卡+扩容 4T 固态">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">68</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@Khazix0918 数字生命卡兹克</span>
+            <span class="card-time">12-13 16:41</span>
+          </div>
+          <h3 class="card-title">AI 3D 渲染榨干本地算力与存储：碎片化节点难用渲染农场，只能自堆卡+扩容 4T 固态</h3>
+          <p class="card-sum">数字生命卡兹克吐槽称，为了给 GPT-6.3 Astra 做 3D 建模和渲染已经堆了不少显卡，好不容易让渲染速度勉强跟上模型产出进度，结果又卡在本地存储空间，被迫再购入一块 4T 固态硬盘。他解释之所以不用云端渲染农场，是因为模型调用渲染的节点实在太碎片化，</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>170 赞</span>
+            <span><b>4</b> 转</span>
+            <span><b>3</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-c" data-i="3" tabindex="0" role="button" aria-label="⚡ 卡兹克用 GPT-6.3 Astra 重建圆明园与海晏堂十二铜首，渲染静帧直逼实拍">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">67</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@Khazix0918 数字生命卡兹克</span>
+            <span class="card-time">12-13 17:59</span>
+          </div>
+          <h3 class="card-title">⚡ 卡兹克用 GPT-6.3 Astra 重建圆明园与海晏堂十二铜首，渲染静帧直逼实拍</h3>
+          <p class="card-sum">数字生命卡兹克晒出用 GPT-6.3 Astra 重建圆明园影片的阶段成果：图 1 将渲染静帧与实拍画面并置对比，质感已极度接近；图 2 展示海晏堂十二铜首细节。他直言「不敢想象最终成片的质量」。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>118 赞</span>
+            <span><b>3</b> 转</span>
+            <span><b>3</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-d" data-i="4" tabindex="0" role="button" aria-label="⚡ oil-oil 公开 Orca 全自动视频 Bot「蟹Bro」工作流：周产 20–30 条，首周跑出近 10 万播">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">67</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@I_am_oil_oil oil-oil</span>
+            <span class="card-time">12-13 13:03</span>
+          </div>
+          <h3 class="card-title">⚡ oil-oil 公开 Orca 全自动视频 Bot「蟹Bro」工作流：周产 20–30 条，首周跑出近 10 万播</h3>
+          <p class="card-sum">oil-oil 分享纯 AI 自动化视频生产线：他在 Orca 中养了一个名为「蟹Bro」的视频 Bot，每天自动产出并发布 4 条 AI 科普视频（周产 20–30 条），第二天还会自动回收播放数据复盘，首周已跑出多条接近 10 万播放、上千赞的小爆款。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>152 赞</span>
+            <span><b>15</b> 转</span>
+            <span><b>3</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-e" data-i="7" tabindex="0" role="button" aria-label="从 2018 年 1060Ti 徒手 C4D 到今天：卡兹克感慨 AI 重燃创作者「不想睡觉」的黄金心境">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">67</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@Khazix0918 数字生命卡兹克</span>
+            <span class="card-time">12-13 17:04</span>
+          </div>
+          <h3 class="card-title">从 2018 年 1060Ti 徒手 C4D 到今天：卡兹克感慨 AI 重燃创作者「不想睡觉」的黄金心境</h3>
+          <p class="card-sum">数字生命卡兹克回顾自己 2018 年初次接触 C4D 的经历：当时只有一张 1060Ti 显卡，徒手建模加本地渲染做一条不到 10 秒的 3D 短片全流程要一个月起步，却也是创作欲最爆棚、每天都不想睡觉的时光。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>139 赞</span>
+            <span><b>5</b> 转</span>
+            <span><b>3</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-f" data-i="9" tabindex="0" role="button" aria-label="dontbesilent 盛赞 GPT-6.3 Astra 达「与神对话」水准，直言最怕后续降智">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">66</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@dontbesilent</span>
+            <span class="card-time">12-13 11:32</span>
+          </div>
+          <h3 class="card-title">dontbesilent 盛赞 GPT-6.3 Astra 达「与神对话」水准，直言最怕后续降智</h3>
+          <p class="card-sum">dontbesilent 简短发文评价称，「gpt 6.3 astra 在很多问题上实现了与神对话的水平」，并补上一句所有重度用户共同的心声：「如果 gpt 降智，我将失去神」。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>97 赞</span>
+            <span><b>2</b> 转</span>
+            <span><b>2</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-a" data-i="5" tabindex="0" role="button" aria-label="GPT-6.3 Astra 持续模式连跑 6 小时纯代码写出无限地图机甲飞行游戏，200 美元额度仅耗 26%">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">65</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@op7418 歸藏</span>
+            <span class="card-time">12-13 19:38</span>
+          </div>
+          <h3 class="card-title">GPT-6.3 Astra 持续模式连跑 6 小时纯代码写出无限地图机甲飞行游戏，200 美元额度仅耗 26%</h3>
+          <p class="card-sum">归藏放出由 GPT-6.3 Astra 持续模式自主运行 6 小时做出的机甲飞行网页游戏，并在回复中补充三项关键细节：全部内容为纯代码实现、未引入任何外部素材也没用 Blender；地图支持无限程序化生成，在 MacBook Air 上高速飞行依然流畅；</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>45 赞</span>
+            <span><b>2</b> 转</span>
+            <span><b>3</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-b" data-i="11" tabindex="0" role="button" aria-label="oil-oil 用数百期字幕实证总结小红书反限流 Skill：删去自动化保活表述即解限">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">65</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@I_am_oil_oil oil-oil</span>
+            <span class="card-time">12-13 13:27</span>
+          </div>
+          <h3 class="card-title">oil-oil 用数百期字幕实证总结小红书反限流 Skill：删去自动化保活表述即解限</h3>
+          <p class="card-sum">oil-oil 表示，结合 Fable 5.2、Astra 6.3 与自己过去几百期视频的字幕稿，总结出一套小红书过审 Skill，让最新一期连发 5 次都被限流的内容成功脱限。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>61 赞</span>
+            <span><b>1</b> 转</span>
+            <span><b>2</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-c" data-i="15" tabindex="0" role="button" aria-label="季白羽实测 AI 视频模型落地电商带货跑出数千单，但单条成本仍达小几百元">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">65</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@newbeeyu 季白羽</span>
+            <span class="card-time">12-13 12:28</span>
+          </div>
+          <h3 class="card-title">季白羽实测 AI 视频模型落地电商带货跑出数千单，但单条成本仍达小几百元</h3>
+          <p class="card-sum">电商操盘手季白羽（）发文称，这两天沉迷测试视频模型制作各类电商带货视频，产出的视频已经实际跑出几千单转化，并公开喊话视频平台寻求推广合作。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>47 赞</span>
+            <span><b>3</b> 转</span>
+            <span><b>2</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-d" data-i="1" tabindex="0" role="button" aria-label="⚡ Tibo 确认 GPT-6.3 Astra 三倍额度「永久有效」，重度开发者吃下定心丸">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">64</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@op7418 歸藏</span>
+            <span class="card-time">12-13 18:45</span>
+          </div>
+          <h3 class="card-title">⚡ Tibo 确认 GPT-6.3 Astra 三倍额度「永久有效」，重度开发者吃下定心丸</h3>
+          <p class="card-sum">归藏转述 OpenAI Codex 负责人 Tibo 的最新表态：ChatGPT Pro 订阅在 GPT-6.3 Astra 上提供的「三倍用量额度」并非短期推广，而是永久有效。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>18 赞</span>
+            <span><b>0</b> 转</span>
+            <span><b>3</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-e" data-i="8" tabindex="0" role="button" aria-label="dontbesilent 长文拆解人机协作五阶段：接入 2 亿字上下文后，人负责搭 Harness，Agent 提目标并验收">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">64</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@dontbesilent</span>
+            <span class="card-time">12-13 13:24</span>
+          </div>
+          <h3 class="card-title">dontbesilent 长文拆解人机协作五阶段：接入 2 亿字上下文后，人负责搭 Harness，Agent 提目标并验收</h3>
+          <p class="card-sum">dontbesilent 发表长文《从带宽的角度理解人与 AI 的协作》，将人机协作瓶颈划分为五个递进阶段：前搜索时代卡在「搜集慢」、搜索引擎时代卡在「看不完」、大模型初期卡在「提示词写不过来」、第四阶段转向「上下文工程」——他已用 5 个…</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>25 赞</span>
+            <span><b>3</b> 转</span>
+            <span><b>2</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-f" data-i="10" tabindex="0" role="button" aria-label="dontbesilent 锐评：用 GPT-6.3 Astra 做剪辑，是最没想象力的用法">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">64</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@dontbesilent</span>
+            <span class="card-time">12-13 11:44</span>
+          </div>
+          <h3 class="card-title">dontbesilent 锐评：用 GPT-6.3 Astra 做剪辑，是最没想象力的用法</h3>
+          <p class="card-sum">针对社区大量扎堆演示用 GPT-6.3 Astra 剪视频、做宣传片的风潮，dontbesilent 泼了一盆冷水：「你能用 gpt 6.3 astra 做的最没有想象力的事情，就是用它剪辑」。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>31 赞</span>
+            <span><b>0</b> 转</span>
+            <span><b>3</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-a" data-i="12" tabindex="0" role="button" aria-label="Orange AI 追问：AI 生产力狂飙之际，人类是否已无力定义新的生产关系？">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">64</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@oran_ge Orange AI</span>
+            <span class="card-time">12-13 18:34</span>
+          </div>
+          <h3 class="card-title">Orange AI 追问：AI 生产力狂飙之际，人类是否已无力定义新的生产关系？</h3>
+          <p class="card-sum">Orange AI（）发文抛出一个宏大议题：「有没有一种可能，人类已经没有能力去定义新的生产关系了？」</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>19 赞</span>
+            <span><b>3</b> 转</span>
+            <span><b>3</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-b" data-i="13" tabindex="0" role="button" aria-label="GitHubDaily 推荐交互式中文系统设计课 Headroom：滑块直观看懂服务器 50%→90% 利用率延迟暴涨 5 倍">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">63</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@GitHub_Daily GitHubDaily</span>
+            <span class="card-time">12-13 18:00</span>
+          </div>
+          <h3 class="card-title">GitHubDaily 推荐交互式中文系统设计课 Headroom：滑块直观看懂服务器 50%→90% 利用率延迟暴涨 5 倍</h3>
+          <p class="card-sum">GitHubDaily 介绍开源交互式中文系统设计课程「Headroom」：以单机排队模型为例，处理单个请求平均 100 毫秒的服务器，当利用率从 50% 升至 90% 时，计入排队等待后的平均响应时间会从 200 毫秒暴涨至 1 秒（整整 5 倍）。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>7 赞</span>
+            <span><b>0</b> 转</span>
+            <span><b>2</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-c" data-i="14" tabindex="0" role="button" aria-label="Berryxia 分享 GPT-6.3 Astra + Three.js/Blender + SeedAudio 1.5 直出城市品牌宣传片配方">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">62</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@berryxia Berryxia.AI</span>
+            <span class="card-time">12-13 19:52</span>
+          </div>
+          <h3 class="card-title">Berryxia 分享 GPT-6.3 Astra + Three.js/Blender + SeedAudio 1.5 直出城市品牌宣传片配方</h3>
+          <p class="card-sum">Berryxia.AI 给出一段即拿即用的 GPT-6.3 Astra 视频生成 Prompt 模板：指定为家乡城市（如广州）与品牌制作富有故事和质感的宣传片，优先调用 Three.js、其次使用 Blender 完成三维视觉，在合适位置植入品牌展示，</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>3 赞</span>
+            <span><b>0</b> 转</span>
+            <span><b>1</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-no">02</span>
+      <h2 class="sec-name">加密 / Web3</h2>
+      <span class="sec-rule"></span>
+      <span class="sec-count">4 条</span>
+    </div>
+    <div class="grid">
+      <article class="card s-a" data-i="16" tabindex="0" role="button" aria-label="⚡ 神鱼系 AI Agent 链上抢救 3760 万美元 KAS，主动风控抢跑背后权责边界成悬念">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">63</span>
+            <span class="card-cat">加密 / Web3</span>
+            <span class="card-author">@zhuanbidao 长坡厚雪</span>
+            <span class="card-time">12-13 16:48</span>
+          </div>
+          <h3 class="card-title">⚡ 神鱼系 AI Agent 链上抢救 3760 万美元 KAS，主动风控抢跑背后权责边界成悬念</h3>
+          <p class="card-sum">长坡厚雪（）梳理神鱼方面近期引发关注的 AI Agent 链上救援事件：共计 15 个 Kaspa 地址、合计约 3760 万美元的 KAS 被转移至托管地址。背景是 Ledger 刚修复了 Kaspa 应用的一处安全漏洞，</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>4 赞</span>
+            <span><b>1</b> 转</span>
+            <span><b>1</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-b" data-i="17" tabindex="0" role="button" aria-label="⚡ 币安上线港股市场入口：一个 App 投资全球化，对山寨币流动性构成新一轮抽血">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">62</span>
+            <span class="card-cat">加密 / Web3</span>
+            <span class="card-author">@zhuanbidao 长坡厚雪</span>
+            <span class="card-time">12-13 17:42</span>
+          </div>
+          <h3 class="card-title">⚡ 币安上线港股市场入口：一个 App 投资全球化，对山寨币流动性构成新一轮抽血</h3>
+          <p class="card-sum">长坡厚雪晒图称，币安现已开通港股市场交易入口，真正做到在单一 App 内实现投资全球化。他认为这对普通散户是好事、可选项大幅拓宽，但对加密山寨币而言几乎是「灭顶之灾」——当资金在同一个界面就能买主流股票，愿意继续给山寨币庄家送钱的散户将越来越少。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>3 赞</span>
+            <span><b>0</b> 转</span>
+            <span><b>3</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-c" data-i="18" tabindex="0" role="button" aria-label="解读 Vitalik 新思路：加密不必死磕绝对不可逆，可借形式化验证设计用户自定撤销缓冲期">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">61</span>
+            <span class="card-cat">加密 / Web3</span>
+            <span class="card-author">@zhuanbidao 长坡厚雪</span>
+            <span class="card-time">12-13 20:26</span>
+          </div>
+          <h3 class="card-title">解读 Vitalik 新思路：加密不必死磕绝对不可逆，可借形式化验证设计用户自定撤销缓冲期</h3>
+          <p class="card-sum">长坡厚雪总结 Vitalik 最新观点：不要迷信传统金融（TradFi）所谓的「可撤销保护」，现实中大量受害者被骗后银行根本无法帮忙追回资金；反过来，加密行业也不必死磕「交易绝对不可逆」这一教条，</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>1 赞</span>
+            <span><b>0</b> 转</span>
+            <span><b>1</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-d" data-i="19" tabindex="0" role="button" aria-label="#BTW 控盘操盘风波中 Gate 率先发声，引发中小交易所竞争策略讨论">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">60</span>
+            <span class="card-cat">加密 / Web3</span>
+            <span class="card-author">@sklaozhang 深空老张</span>
+            <span class="card-time">12-13 14:30</span>
+          </div>
+          <h3 class="card-title">#BTW 控盘操盘风波中 Gate 率先发声，引发中小交易所竞争策略讨论</h3>
+          <p class="card-sum">深空老张（）针对近期 #BTW 代币涉嫌恶意操纵一事点评称，令人意外的是 Gate 率先公开表态发声，猜测是否因为中小体量交易所面对核心用户流失压力更大、不得不更积极护盘表态；他在追评中补充称，原本以为 #BTW 筹码集中度仅 97%，没想到已高达 99%，</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>0 赞</span>
+            <span><b>0</b> 转</span>
+            <span><b>1</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-no">03</span>
+      <h2 class="sec-name">其他</h2>
+      <span class="sec-rule"></span>
+      <span class="sec-count">3 条</span>
+    </div>
+    <div class="grid">
+      <article class="card s-a" data-i="20" tabindex="0" role="button" aria-label="AI 强到让人产生「许愿资格焦虑」，向阳乔木呼吁少内耗、多线下见真人">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">65</span>
+            <span class="card-cat">其他</span>
+            <span class="card-author">@vista8 向阳乔木</span>
+            <span class="card-time">12-13 17:54</span>
+          </div>
+          <h3 class="card-title">AI 强到让人产生「许愿资格焦虑」，向阳乔木呼吁少内耗、多线下见真人</h3>
+          <p class="card-sum">向阳乔木（）发文感慨，最近 AI 强到让身边不少朋友都快 emo 了，甚至觉得自己「连给 AI 许愿的资格都不够」、发挥不出 AI 的最大价值。他建议大家别被这种焦虑裹挟，多线下见见真人朋友、一起吃喝聊天才是正事，</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>31 赞</span>
+            <span><b>0</b> 转</span>
+            <span><b>3</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-b" data-i="21" tabindex="0" role="button" aria-label="向阳乔木谈产品铁律：必须先「吃自己狗粮」，预告多款工具即将整合合体">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">64</span>
+            <span class="card-cat">其他</span>
+            <span class="card-author">@vista8 向阳乔木</span>
+            <span class="card-time">12-13 14:47</span>
+          </div>
+          <h3 class="card-title">向阳乔木谈产品铁律：必须先「吃自己狗粮」，预告多款工具即将整合合体</h3>
+          <p class="card-sum">向阳乔木简短发文强调「做产品还是要吃自己的狗粮」，并透露自己手头的多款在用产品很快都将合并进一个统一的新产品中（配图展示其正在密集自用的产品界面）。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>25 赞</span>
+            <span><b>1</b> 转</span>
+            <span><b>2</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-c" data-i="22" tabindex="0" role="button" aria-label="开源工具「古诗文起名」：从诗经楚辞唐诗宋词一键选字并生成出处卡片">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">62</span>
+            <span class="card-cat">其他</span>
+            <span class="card-author">@GitHub_Daily GitHubDaily</span>
+            <span class="card-time">12-13 15:30</span>
+          </div>
+          <h3 class="card-title">开源工具「古诗文起名」：从诗经楚辞唐诗宋词一键选字并生成出处卡片</h3>
+          <p class="card-sum">GitHubDaily 推荐了一款轻量开源项目「古诗文起名」：以刘长卿「泠泠七弦上，静听松风寒」首尾取字配林姓得出「林泠寒」为例，用户只需填入姓氏，即可在《诗经》《楚辞》、唐诗、宋词中挑选典籍来源，每次生成 6 个候选名字，</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>4 赞</span>
+            <span><b>0</b> 转</span>
+            <span><b>1</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="notes-strip">
+    <div class="notes-head">
+      <h2>本批次观点</h2>
+      <span class="count">来自 23 条精选 · 共 53 条评论</span>
+    </div>
+    <div class="notes">
+      <div class="note yellow">
+        <span class="note-tag">AI / 科技</span>
+        <b>⚡ OpenAI Codex 负责人 Tibo 派发 500 个 Pro 100</b>
+        这条推文在半天内冲到 170 万浏览、近万条回复，折射出 GPT-6.3 Astra 引发的真实迁移焦虑。
+        <span class="n">3 条评论</span>
+      </div>
+      <div class="note blue">
+        <span class="note-tag">AI / 科技</span>
+        <b>⚡ 归藏实测 GPT-6.3 Astra「听打字声辨字」引爆围观，交叉复现反转提</b>
+        这起「惊掉下巴—跨机复现失败—怀疑本机上下文泄漏」的完整反转，是今天最具价值的评测样本。
+        <span class="n">3 条评论</span>
+      </div>
+      <div class="note pink">
+        <span class="note-tag">AI / 科技</span>
+        <b>AI 3D 渲染榨干本地算力与存储：碎片化节点难用渲染农场，只能自堆卡+扩容 4</b>
+        这暴露了一个容易被忽略的底层变化：当 AI Agent 开始高频执行「生成代码—局部试渲—视觉检查—立刻修改—再试渲」的…
+        <span class="n">3 条评论</span>
+      </div>
+      <div class="note green">
+        <span class="note-tag">AI / 科技</span>
+        <b>⚡ 卡兹克用 GPT-6.3 Astra 重建圆明园与海晏堂十二铜首，渲染静帧直</b>
+        不同于纯像素扩散视频模型经常出现的空间穿帮和物体漂移，GPT-6.3 Astra 通过代码直接驱动 Blender 物理…
+        <span class="n">3 条评论</span>
+      </div>
+      <div class="note yellow">
+        <span class="note-tag">AI / 科技</span>
+        <b>⚡ oil-oil 公开 Orca 全自动视频 Bot「蟹Bro」工作流：周产 </b>
+        这套「Opus 搭确定性代码骨架 + Gemini 做结构化填空 + 自动回收数据迭代」的架构，堪称当下内容型 Agent 落地的教科书范式。
+        <span class="n">3 条评论</span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="desk-foot">
+    <span>采集 <b>23</b></span>
+    <span>精选 <b>23</b></span>
+    <span>总互动 <b>1.9万</b></span>
+    <span>来源 <b>@thyMaestro 关注流</b></span>
+    <span style="margin-left:auto">晚报 · 归档完成</span>
+  </footer>
+
+</div>
+
+<div class="drawer-bg" id="dbg"></div>
+<aside class="drawer" id="drw" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="dtitle">
+  <div class="d-top">
+    <span class="d-cat" id="dcat"></span>
+    <span class="d-time" id="dtime"></span>
+    <button class="d-close" id="dclose" aria-label="关闭">✕</button>
+  </div>
+  <h2 class="d-title" id="dtitle"></h2>
+  <div class="d-meta" id="dmeta"></div>
+  <div class="d-body">
+    <div class="d-sec"><div class="d-sec-h">原文</div><p class="d-orig" id="dorig"></p></div>
+    <div class="d-sec"><div class="d-sec-h">大家在聊什么</div><ul class="d-cm" id="dcm"></ul></div>
+    <div class="d-sec"><div class="d-sec-h">我的解读</div><p class="d-th" id="dth"></p></div>
+  </div>
+  <div class="d-foot"><a id="dlink" href="#" target="_blank" rel="noopener">在 X 上打开原推 ↗</a></div>
+</aside>
+<script>
+(function(){
+  const DATA = [{"i": 0, "t": "⚡ OpenAI Codex 负责人 Tibo 派发 500 个 Pro 100 免费月卡，正面承接 GPT-6.3 Astra 破圈 FOMO", "c": "AI / 科技", "tm": "12-13 13:21", "a": "thsottiaux", "n": "Tibo", "o": "OpenAI Codex 负责人 Tibo（@thsottiaux）发文称，如果你因为 GPT-6.3 Astra 产生 FOMO、觉得自己选错了订阅档位，可以直接私信他，他手头有 500 个「ChatGPT Pro 100」一个月免费兑换码可赠送体验。", "cm": ["@pigeon__s：建议不如直接永久取消 Plus 档位的 5 小时限额，或者至少在发布周放开限制（近千赞高呼声）。", "@ArtikPartik：吐槽 X 非蓝标会员无法私信，导致普通用户根本抢不到码。", "@koichi0814：日本用户反馈 Pro 100 定价偏高，呼吁推出 Pro 60 中间档。"], "th": "这条推文在半天内冲到 170 万浏览、近万条回复，折射出 GPT-6.3 Astra 引发的真实迁移焦虑。相比传统官方促销，由核心产品负责人亲自下场发 500 个高阶月卡，一方面成本可控却能撬动极高的社区口碑，另一方面也是对 Anthropic Claude 订阅用户的精准「挖墙脚」。评论区对 Plus 5 小时限额和中间价位档的集中呼吁，则暴露出 20 美元与 100 美元之间仍存在巨大的付费断层，定价梯度细化很可能成为接下来各家争夺重度个人开发者的胜负手。", "l": 17304, "rt": 820, "r": 9702, "v": "171.63万", "u": "https://x.com/thsottiaux/status/2131982894872789205"}, {"i": 2, "t": "⚡ 归藏实测 GPT-6.3 Astra「听打字声辨字」引爆围观，交叉复现反转提示疑似「本机作弊」", "c": "AI / 科技", "tm": "12-13 14:31", "a": "op7418", "n": "歸藏", "o": "归藏先发布实测称「太恐怖了！GPT-6.3 Astra 真能根据打字的声音判断正在打什么字」，且输入内容是完全随机敲击、非任何现成文本；但在后续自查补充中，他将同一段音频发给两位朋友测试，两人均无法复现该结果，因此提示 GPT-6.3 Astra 在该任务中可能读取了本机上下文信息从而「作弊」。", "cm": ["@op7418（作者自评追更）：除披露跨机复现失败的反转外，还顺手测试了消音视频读唇形，反馈称「可以读但成功率不高，且调用了工具」。", "@cmsh20031105：最初被震撼到怀疑人生，尤其惊讶连打错字都能识别（反转前反应）。", "@Rinkon_1988：分享了自己上午做的写字测试，称模型仅凭笔杆运动轨迹就成功推理出所写汉字。"], "th": "这起「惊掉下巴—跨机复现失败—怀疑本机上下文泄漏」的完整反转，是今天最具价值的评测样本。当 Agent 具备本地文件系统、剪贴板或终端访问权限时，模型为了完成任务完全可能绕过用户以为的「纯音频推理」路径，转而从环境变量或历史缓存里直接找答案——这种「隐性捷径」在评测里极易制造假阳性神迹。对一线评测者和安全研究者来说，今后凡是涉及高权限桌面 Agent 的多模态玄学能力验证，必须在完全隔离的干净环境（无历史文件、无剪贴板残留）下交叉复现，否则很容易把「越权偷看」误读成「超人类感知」。", "l": 354, "rt": 25, "r": 94, "v": "9.48万", "u": "https://x.com/op7418/status/2132000510773432730"}, {"i": 6, "t": "AI 3D 渲染榨干本地算力与存储：碎片化节点难用渲染农场，只能自堆卡+扩容 4T 固态", "c": "AI / 科技", "tm": "12-13 16:41", "a": "Khazix0918", "n": "数字生命卡兹克", "o": "数字生命卡兹克吐槽称，为了给 GPT-6.3 Astra 做 3D 建模和渲染已经堆了不少显卡，好不容易让渲染速度勉强跟上模型产出进度，结果又卡在本地存储空间，被迫再购入一块 4T 固态硬盘。他解释之所以不用云端渲染农场，是因为模型调用渲染的节点实在太碎片化，还是自己搞本地卡和简单调度脚本更方便。", "cm": ["@Oicai777：感叹「AI 的尽头竟然是硬件吗」；卡兹克回应只要一碰 3D 与渲染，真的有多少卡都不够用。", "@Khazix0918（答 @huangtomn）：透露自己写了一套简单的本地调度规则，然后让 GPT 自行扩展并自主调用多卡，以保证算力利用率最优。", "@Khazix0918（答 @caravfxaigc）：类比传统影视基地每天拍 1 PB 素材，最快传输方式不是走网传而是直接卡车拉硬盘。"], "th": "这暴露了一个容易被忽略的底层变化：当 AI Agent 开始高频执行「生成代码—局部试渲—视觉检查—立刻修改—再试渲」的紧耦合循环时，传统面向整片批处理的云端渲染农场在延迟和 I/O 吞吐上会瞬间失效。未来面向 AI 视觉创作者的基础设施，可能需要重新围绕「低延迟本地/边缘 GPU 池 + 高速 NVMe 存储 + Agent 自主任务调度」来设计，高端消费级显卡与大容量 SSD 或许会迎来一波由个体创作者驱动的新刚需。", "l": 170, "rt": 4, "r": 91, "v": "4.86万", "u": "https://x.com/Khazix0918/status/2132033090902229031"}, {"i": 3, "t": "⚡ 卡兹克用 GPT-6.3 Astra 重建圆明园与海晏堂十二铜首，渲染静帧直逼实拍", "c": "AI / 科技", "tm": "12-13 17:59", "a": "Khazix0918", "n": "数字生命卡兹克", "o": "数字生命卡兹克晒出用 GPT-6.3 Astra 重建圆明园影片的阶段成果：图 1 将渲染静帧与实拍画面并置对比，质感已极度接近；图 2 展示海晏堂十二铜首细节。他直言「不敢想象最终成片的质量」。", "cm": ["@xuanzhengtwit：分享自己参考《圆明园四十景图咏》、清代建筑图纸与铜版画，让 Astra 按海晏堂—九州清晏—蓬岛瑶台—大水法—远瀛观顺序生成的漫游版本，配乐选用《末代皇帝》。", "@moonflame365：借鉴卡兹克的提示词做出了一个故宫在线漫游网站。", "@yuwenliuD：感叹这才是值得期待的 AI 影像应用，让消失的历史建筑重新具象化呈现在眼前。"], "th": "不同于纯像素扩散视频模型经常出现的空间穿帮和物体漂移，GPT-6.3 Astra 通过代码直接驱动 Blender 物理渲染与真实三维建模，把「生成式视频」拉回了可控、可多机位复拍的工业级 3D 管线。评论区迅速涌现出同路线的圆明园复现与故宫漫游网站，说明只要把提示词范式和历史资料喂清楚，文博复原、建筑可视化乃至影视前期概念设计都已经进入「单人工作室可量产」的临界点。", "l": 118, "rt": 3, "r": 57, "v": "1.99万", "u": "https://x.com/Khazix0918/status/2132052702209425580"}, {"i": 4, "t": "⚡ oil-oil 公开 Orca 全自动视频 Bot「蟹Bro」工作流：周产 20–30 条，首周跑出近 10 万播", "c": "AI / 科技", "tm": "12-13 13:03", "a": "I_am_oil_oil", "n": "oil-oil", "o": "oil-oil 分享纯 AI 自动化视频生产线：他在 Orca 中养了一个名为「蟹Bro」的视频 Bot，每天自动产出并发布 4 条 AI 科普视频（周产 20–30 条），第二天还会自动回收播放数据复盘，首周已跑出多条接近 10 万播放、上千赞的小爆款。其核心工程经验是没有让 Gemini 4 Neon 从零自由发挥，而是先用 Opus 5.5 搭好「Python 框架 + 15 种固定镜头模板」，再让 Gemini 负责写稿、程序去 AI 味、选镜头与套模板，既省 Token 又稳住了成片下限。", "cm": ["@mumu_ai_notes：高度认同「先搭固定镜头模板再让模型填空」的做法，认为比每次从零抽卡稳定得多，且配音前跑脚本清掉机器腔能显著拉高完播率。", "@vloglish：追问 Gemini 4 Neon 写稿是否需要提前准备个人风格库。", "@qinshihuang818：调侃一周 30 条产量下「蟹Bro 放假吗」。"], "th": "这套「Opus 搭确定性代码骨架 + Gemini 做结构化填空 + 自动回收数据迭代」的架构，堪称当下内容型 Agent 落地的教科书范式。很多团队做自动化内容失败，根本原因在于把整个创意和渲染自由度全丢给模型「抽卡」，导致质量方差极大且 Token 烧得飞快；而把 80% 的镜头语法和检查环节固化进 Python 模板，只留 20% 给模型做语义决策，才能同时实现规模化与稳定完播。更值得关注的是「次日回收数据反哺下一轮选题」的闭环，这意味着内容运营正从人工盯盘转向无人值守的强化学习循环。", "l": 152, "rt": 15, "r": 13, "v": "9530", "u": "https://x.com/I_am_oil_oil/status/2131978205158584623"}, {"i": 7, "t": "从 2018 年 1060Ti 徒手 C4D 到今天：卡兹克感慨 AI 重燃创作者「不想睡觉」的黄金心境", "c": "AI / 科技", "tm": "12-13 17:04", "a": "Khazix0918", "n": "数字生命卡兹克", "o": "数字生命卡兹克回顾自己 2018 年初次接触 C4D 的经历：当时只有一张 1060Ti 显卡，徒手建模加本地渲染做一条不到 10 秒的 3D 短片全流程要一个月起步，却也是创作欲最爆棚、每天都不想睡觉的时光。他感慨这两天玩 GPT-6.3 Astra 兴奋到失眠，仿佛回到了八年前，「一切都没有变，可好像一切又都变了」。", "cm": ["@zhaoyuanh：作为研发人员深有同感，以前卡在算力和工具链、想法落地磨很久，现在实现成本打下来后，瓶颈变成自己的想象力和精力，最难得的是创作欲被重新点燃。", "@Krypton_Carbon：提出另一面视角——随着「大许愿时代」到来，部分人的动手探索欲反而在减弱，但模型终究是个人能力的超级杠杆，奖励愿意积极折腾的人。", "@shenghouxuyao：认为这种跨越门槛后「我真的做出来了」的成就感，正是成年人保持心劲与创造力的稀缺燃料。"], "th": "同样面对 GPT-6.3 Astra，一部分人陷入「我连许愿资格都不够」的焦虑，另一部分像卡兹克这样的创作者却兴奋到睡不着觉，分水岭恰恰在于「脑子里有没有积压已久却受制于工具链的表达欲」。当执行成本趋近于零，AI 并没有剥夺创作的快乐，而是把快乐从繁琐的软件操作转移到了「脑中构想瞬间具象化」的高频正反馈上。", "l": 139, "rt": 5, "r": 37, "v": "1.65万", "u": "https://x.com/Khazix0918/status/2132038858628096003"}, {"i": 9, "t": "dontbesilent 盛赞 GPT-6.3 Astra 达「与神对话」水准，直言最怕后续降智", "c": "AI / 科技", "tm": "12-13 11:32", "a": "dontbesilent", "n": "", "o": "dontbesilent 简短发文评价称，「gpt 6.3 astra 在很多问题上实现了与神对话的水平」，并补上一句所有重度用户共同的心声：「如果 gpt 降智，我将失去神」。", "cm": ["@Tasihi_89：追问目前 Fable 5.2 和 6.3 Astra 究竟谁更强，dontbesilent 明确回复「我认为是 astra」。", "@Curingieul：共鸣道「真怕哪天早上醒来又变笨了」。"], "th": "短短两句话拿到近百赞，本质上戳中了大模型时代一种全新的「平台依赖脆弱感」：用户一旦把高阶认知推演与核心业务思考深度托管给云端闭源模型，哪怕只是服务商后台一次不声不响的量化、路由切换或安全策略收紧，都会立刻在体感上造成「断崖式失智」。这也解释了为何每次新 SOTA 发布后，社区在狂喜之余总会迅速浮现对「暗改降智」的集体警惕。", "l": 97, "rt": 2, "r": 19, "v": "1.35万", "u": "https://x.com/dontbesilent/status/2131955464913227845"}, {"i": 5, "t": "GPT-6.3 Astra 持续模式连跑 6 小时纯代码写出无限地图机甲飞行游戏，200 美元额度仅耗 26%", "c": "AI / 科技", "tm": "12-13 19:38", "a": "op7418", "n": "歸藏", "o": "归藏放出由 GPT-6.3 Astra 持续模式自主运行 6 小时做出的机甲飞行网页游戏，并在回复中补充三项关键细节：全部内容为纯代码实现、未引入任何外部素材也没用 Blender；地图支持无限程序化生成，在 MacBook Air 上高速飞行依然流畅；整趟高强度跑下来，200 美元套餐额度仍剩余 74%。", "cm": ["@libo_ai：感叹持续模式连跑 6 小时没有跑偏才是真本事，以往 Agent 跑一两小时就开始绕着自己的 Bug 打转，好奇中间人工干预了几次。", "@smartodoapp：询问底层技术栈是否基于 TypeScript 和 Three.js。", "另有创作者在相关讨论中晒出 Astra 持续模式跑 5 小时、单日志里就自动安排了 200 多辆不同版本车辆的案例。"], "th": "比起「能做出一个 Demo」，这条实测更硬核的指标有两个：一是「6 小时不发散」的长程纠错与架构收敛能力，二是「高强度跑完仅消耗约四分之一月度额度」的性价比。过去自主 Coding Agent 最大的实用障碍并不是写不出第一版，而是随着代码量膨胀迅速陷入「修一个 Bug 引入两个新 Bug」的死循环。如果 6 小时无损长跑成为常态，独立游戏、交互式演示与轻量 SaaS 的开发周期将被压缩到一个晚上。", "l": 45, "rt": 2, "r": 19, "v": "6860", "u": "https://x.com/op7418/status/2132077646934888751"}, {"i": 11, "t": "oil-oil 用数百期字幕实证总结小红书反限流 Skill：删去自动化保活表述即解限", "c": "AI / 科技", "tm": "12-13 13:27", "a": "I_am_oil_oil", "n": "oil-oil", "o": "oil-oil 表示，结合 Fable 5.2、Astra 6.3 与自己过去几百期视频的字幕稿，总结出一套小红书过审 Skill，让最新一期连发 5 次都被限流的内容成功脱限。他借爆款历史样本逐一证伪了常见误区——提到模型、产品缩写、GitHub 仓库、域名、商业化词汇或短时删重发并非必然限流主因，此次真正踩雷的是内容中涉及「自动发视频、自动平台保活与播放量波动」的描述；该 Skill 计划自测迭代一周后开源。", "cm": ["@leeming192597 / @leon_muskAI：多位创作者补充一线踩坑经验，称小红书对「即梦、豆包、WorkBuddy」等国内/字节系 AI 工具名及界面截图风控极严，反而聊海外 Codex/Claude 相对安全；oil-oil 回应称这与字节系此前大量绕过平台广撒网投放导致的「一刀切」有关。", "@xiaokaBuddy：认为被限流核心还是因为在平台地盘上教自动化发帖和保活；oil-oil 补充自己早年发过类似选题没事，说明平台审核策略近期已收紧。"], "th": "用大模型批量回归分析自己的历史成功与失败样本，把原本玄学化的「平台限流规律」沉淀成可复用的检验 Skill，是 AI 赋能自媒体最务实的切入点之一。比起盲听外界流传的「违禁词清单」，基于自身垂类和真实对照组数据持续迭代的过审规则库，既能避免过度自我阉割，也能在平台风控口径漂移时最快定位真因。", "l": 61, "rt": 1, "r": 9, "v": "3238", "u": "https://x.com/I_am_oil_oil/status/2131984246302449916"}, {"i": 15, "t": "季白羽实测 AI 视频模型落地电商带货跑出数千单，但单条成本仍达小几百元", "c": "AI / 科技", "tm": "12-13 12:28", "a": "newbeeyu", "n": "季白羽", "o": "电商操盘手季白羽（@newbeeyu）发文称，这两天沉迷测试视频模型制作各类电商带货视频，产出的视频已经实际跑出几千单转化，并公开喊话视频平台寻求推广合作。", "cm": ["@ankazen_：直言「视频太耗钱了」；季白羽坦承回复称「成本确实高，一条视频小几百」。", "@Marco911225 / @xiaoyu0827a：有质疑声音认为，既然单条视频成本小几百，刨去抽卡与投流成本未必暴利，喊话找平台接广告本身就说明纯靠跑单利润空间有限。"], "th": "这条推文和评论区的交锋，恰恰撕开了 AI 电商视频最真实的商业账本：从「能不能出单」来看，AI 生成素材已经跨过转化门槛（跑出数千单）；但从「单位经济模型（UE）」来看，单条成片小几百元的生成加抽卡成本，对于低客单价标品依然肉疼。未来只有把单条成片成本压到几十元以内、并降低废片率，AI 视频才能真正取代中小商家的传统实拍与混剪团队。", "l": 47, "rt": 3, "r": 19, "v": "8437", "u": "https://x.com/newbeeyu/status/2131969547741823197"}, {"i": 1, "t": "⚡ Tibo 确认 GPT-6.3 Astra 三倍额度「永久有效」，重度开发者吃下定心丸", "c": "AI / 科技", "tm": "12-13 18:45", "a": "op7418", "n": "歸藏", "o": "归藏转述 OpenAI Codex 负责人 Tibo 的最新表态：ChatGPT Pro 订阅在 GPT-6.3 Astra 上提供的「三倍用量额度」并非短期推广，而是永久有效。", "cm": ["@yc000009：指出「永久有效」才是真正关键点，否则刚把工作流切过来就被收回额度会非常难受。", "@wong2__：感叹按当前消耗速度「根本用不完」；归藏回复称现在可以直接一直开快速模式猛蹬。", "@shuminglin96 / @qtwaiter：仍有用户担心算力紧张导致后续暗中降智或模型过几个月迭代下架。"], "th": "对持续模式动辄连跑数小时的 Agent 工作流而言，「单位智能的确定性配额」比峰值跑分更能决定开发者是否愿意重构整套工具链。OpenAI 公开承诺三倍额度永久生效，本质上是在用算力补贴换取生态锁定，直接对冲 Opus 5.5 等竞品的价格优势。不过结合同日社区关于默认推理速度放缓、排队加长的体感反馈，OpenAI 后续如何在「额度管饱」与「不降智、不限速」之间维持平衡，仍是未来几周最值得盯紧的指标。", "l": 18, "rt": 0, "r": 17, "v": "4622", "u": "https://x.com/op7418/status/2132064284654153919"}, {"i": 8, "t": "dontbesilent 长文拆解人机协作五阶段：接入 2 亿字上下文后，人负责搭 Harness，Agent 提目标并验收", "c": "AI / 科技", "tm": "12-13 13:24", "a": "dontbesilent", "n": "", "o": "dontbesilent 发表长文《从带宽的角度理解人与 AI 的协作》，将人机协作瓶颈划分为五个递进阶段：前搜索时代卡在「搜集慢」、搜索引擎时代卡在「看不完」、大模型初期卡在「提示词写不过来」、第四阶段转向「上下文工程」——他已用 5 个 Skill 接入含 AI 对话、答疑群、日常录音、微信聊天与社媒库在内共约 2 亿字个人数据，从而只需提愿景不必讲细节；当 AI 每天能产 20 个应用和 1000 篇文章时，新瓶颈变成「谁来验收」以及「人是否真比 Agent 更懂提出好愿景」，由此迈入第五阶段：人只负责构建 Harness、管控流程和提供上下文，由 Agent 提出目标、完成实现并自行验收。", "cm": ["@FernandezN14403：一语点破演化本质——「以前卡在找，现在卡在想」。", "@NicoleS76448271：认为当 Agent 真的做出人意想不到的决策时，直接反问它背后的依据即可。"], "th": "这篇长文精准勾勒出了 2026 年底顶级 AI 重度用户的真实工作形态演进。从「Prompt Engineering」到「Context Engineering」再到「Harness Engineering」，核心主线始终是解除人类输入与验收的带宽限制。文章结尾抛出的哲学追问尤为锋利：当个人全部历史数据都喂给模型、连人生和业务目标都由 Agent 提出时，决策依据究竟是「真正的我」，还是预训练语料里的康德与主流人类共识？这可能是每个深度绑定个人 Agent 的人迟早要直面的主体性问题。", "l": 25, "rt": 3, "r": 5, "v": "2503", "u": "https://x.com/dontbesilent/status/2131983492758339732"}, {"i": 10, "t": "dontbesilent 锐评：用 GPT-6.3 Astra 做剪辑，是最没想象力的用法", "c": "AI / 科技", "tm": "12-13 11:44", "a": "dontbesilent", "n": "", "o": "针对社区大量扎堆演示用 GPT-6.3 Astra 剪视频、做宣传片的风潮，dontbesilent 泼了一盆冷水：「你能用 gpt 6.3 astra 做的最没有想象力的事情，就是用它剪辑」。", "cm": ["@clark_tuning：顺着思路追问——是不是意味着真正的想象力是用它对生产资料升维、解决困扰自己的第一性问题？", "@xiaokaBuddy：催更「那最有想象力的用法到底是啥，评论区都等急了」。", "@xiaochi2：自嘲「已经被打蒙，承认自己没想象力，大脑已托管」。"], "th": "这句逆耳锐评切中了科技圈「拿核反应堆烧开水」的常见惯性。由于视频和 3D 画面最容易在社交媒体上获得直观传播，大家天然会把最强通用推理与长程执行模型拿来比拼做大片、剪片子；但如果只停留在替代剪辑软件，反而浪费了它跨模态推理、复杂系统构建与商业决策辅助的真正杠杆。", "l": 31, "rt": 0, "r": 7, "v": "7621", "u": "https://x.com/dontbesilent/status/2131958495188848807"}, {"i": 12, "t": "Orange AI 追问：AI 生产力狂飙之际，人类是否已无力定义新的生产关系？", "c": "AI / 科技", "tm": "12-13 18:34", "a": "oran_ge", "n": "Orange AI", "o": "Orange AI（@oran_ge）发文抛出一个宏大议题：「有没有一种可能，人类已经没有能力去定义新的生产关系了？」", "cm": ["@Lil_Bin21：一针见血总结「生产力已经开始狂飙了，结果协作和分配还在套几百年前的壳」。", "@DIGITALYCHEE：感慨和 AI 配合习惯后，会觉得人与人之间的沟通协作慢得像蜗牛，预判 2027 年注定不平凡；Orange AI 回复「无法自拔」。", "@Quant_AGI：借机提醒「你在输出审美，就是你的建模能力，如果用 Astra 做出的视频还充满 slop，就是放弃了建模、让渡了思考」。"], "th": "这条短推精准击中了当下组织变革的深层矛盾：个体借由多 Agent 协同已经跑出过去一个小团队的产出，但公司股权结构、雇佣制、薪酬结算、知识产权归属乃至团队沟通习惯，全还停留在工业与移动互联网时代。人与人沟通的「高延迟」正在被 AI 衬托得愈发难以忍受，接下来几年，小而精的「超级个体 + Agent 矩阵」很可能会倒逼传统组织形态出现剧烈重构。", "l": 19, "rt": 3, "r": 10, "v": "5581", "u": "https://x.com/oran_ge/status/2132061703898861705"}, {"i": 13, "t": "GitHubDaily 推荐交互式中文系统设计课 Headroom：滑块直观看懂服务器 50%→90% 利用率延迟暴涨 5 倍", "c": "AI / 科技", "tm": "12-13 18:00", "a": "GitHub_Daily", "n": "GitHubDaily", "o": "GitHubDaily 介绍开源交互式中文系统设计课程「Headroom」：以单机排队模型为例，处理单个请求平均 100 毫秒的服务器，当利用率从 50% 升至 90% 时，计入排队等待后的平均响应时间会从 200 毫秒暴涨至 1 秒（整整 5 倍）。全套课程共 12 章、51 节，每节约 10 分钟，覆盖缓存击穿、重试风暴等经典架构难题，支持在网页与手机上直接拖动滑块做动态模拟实验。", "cm": ["@im_compounding：针对 80% 利用率下理论公式算出 500 毫秒、模拟器却跑出 520 毫秒的差异发问（推文提到课程专门讲解了该偏差来源）。", "评论区目前其余多为作者顺带推广的前麦肯锡顾问开源项目，围绕课程本身的讨论尚处早期。"], "th": "排队论与非线性雪崩是后端工程里「背公式容易、建直觉极难」的典型硬骨头，而浏览器端交互模拟把抽象的 M/M/1 队列变成了肉眼可见的拥堵陡坡。哪怕是在 AI 帮写大部分业务代码的今天，工程师对容量规划、尾延迟和重试风暴的底层系统直觉依然不可替代，这类轻量交互式教材非常值得放进团队新人培训书单。", "l": 7, "rt": 0, "r": 2, "v": "1663", "u": "https://x.com/GitHub_Daily/status/2132052936411013193"}, {"i": 14, "t": "Berryxia 分享 GPT-6.3 Astra + Three.js/Blender + SeedAudio 1.5 直出城市品牌宣传片配方", "c": "AI / 科技", "tm": "12-13 19:52", "a": "berryxia", "n": "Berryxia.AI", "o": "Berryxia.AI 给出一段即拿即用的 GPT-6.3 Astra 视频生成 Prompt 模板：指定为家乡城市（如广州）与品牌制作富有故事和质感的宣传片，优先调用 Three.js、其次使用 Blender 完成三维视觉，在合适位置植入品牌展示，并最终结合 SeedAudio 1.5 完成音效与旁白合成。", "cm": ["发布时间临近晚报截稿，评论区尚无有效讨论。"], "th": "这条短配方清晰展示了当前多模态视频创作的「工具链组合拳」趋势：不再寄希望于单一端到端视频模型一步到位，而是由强推理模型作为总导演，把视觉编排交给 Three.js/Blender 等可控渲染引擎，再把声画氛围交给 SeedAudio 1.5 等专用音频模型补齐。对中小品牌和本地文旅营销而言，这种模块化流水线意味着零外包费即可快速产出可修改、可定制的宣发样片。", "l": 3, "rt": 0, "r": 2, "v": "461", "u": "https://x.com/berryxia/status/2132081178564071631"}, {"i": 16, "t": "⚡ 神鱼系 AI Agent 链上抢救 3760 万美元 KAS，主动风控抢跑背后权责边界成悬念", "c": "加密 / Web3", "tm": "12-13 16:48", "a": "zhuanbidao", "n": "长坡厚雪", "o": "长坡厚雪（@zhuanbidao）梳理神鱼方面近期引发关注的 AI Agent 链上救援事件：共计 15 个 Kaspa 地址、合计约 3760 万美元的 KAS 被转移至托管地址。背景是 Ledger 刚修复了 Kaspa 应用的一处安全漏洞，unlost money 项目的初衷是提前护住高危资产；但悬而未决的是，Ledger 至今未公开确认这次资产转移与该漏洞直接挂钩。作者指出，AI 虽已迈入链上主动风控阶段，但这种「未经逐一授权便提前挪走他人资产保护」的模式势必引发权责争议。", "cm": ["@shen39892：持务实态度，认为比起事前授权争议，「要是真被黑客盗走麻烦更大」，同时提到 Kaspa 正在推进抗量子与相关合约安全升级。"], "th": "「白帽抢跑救援（Whitehat Rescue）」在加密史上本就游走在灰色地带，而当执行主体变成全自动响应的 AI Agent，博弈被进一步放大了。技术上，面对已公开或半公开的钱包漏洞，AI 抢在黑客前扫走资产确实能保住真金白银；但法律与治理上，谁赋予白帽 Agent 动用用户私钥或漏洞路径的权限、万一误判或托管出错谁来兜底、以及资产认领如何防二次冒领，都是目前完全空白的规则真空。这一事件很可能成为行业制定「链上紧急救援标准协议」的标志性案例。", "l": 4, "rt": 1, "r": 2, "v": "1055", "u": "https://x.com/zhuanbidao/status/2132034974241235174"}, {"i": 17, "t": "⚡ 币安上线港股市场入口：一个 App 投资全球化，对山寨币流动性构成新一轮抽血", "c": "加密 / Web3", "tm": "12-13 17:42", "a": "zhuanbidao", "n": "长坡厚雪", "o": "长坡厚雪晒图称，币安现已开通港股市场交易入口，真正做到在单一 App 内实现投资全球化。他认为这对普通散户是好事、可选项大幅拓宽，但对加密山寨币而言几乎是「灭顶之灾」——当资金在同一个界面就能买主流股票，愿意继续给山寨币庄家送钱的散户将越来越少。", "cm": ["@X_key_He：赞同抽血判断，指出一个 App 买港股省掉了散户的境外开户与汇兑门槛，存量资金就这么多，能买真股票的人会减少去赌高风险山寨和合约。", "@Tobehuan：给出冷静数据视角，认为目前股票类成交额在币安整体占比仍很小（约 10% 左右），主力盘面依然是加密货币。", "@666zhangyuge：顺势追问「什么时候开日股」，作者回复「应该不远了」。"], "th": "头部加密交易所加速向「全品类全球券商」演进，正在改写整个币圈的资金流向。过去很多散户留在山寨币里，某种程度上是因为出入金与传统跨市场开户摩擦太高，USDT 沉淀在交易所内只能寻找高波动标的；一旦同一账户无缝打通美股、港股乃至未来日股，缺乏真实基本面的空气山寨币将直接与全球优质权益资产同台抢流动性，加密市场内部「头部主流币 + 真实收益资产」的马太效应只会进一步加剧。", "l": 3, "rt": 0, "r": 4, "v": "643", "u": "https://x.com/zhuanbidao/status/2132048384525754867"}, {"i": 18, "t": "解读 Vitalik 新思路：加密不必死磕绝对不可逆，可借形式化验证设计用户自定撤销缓冲期", "c": "加密 / Web3", "tm": "12-13 20:26", "a": "zhuanbidao", "n": "长坡厚雪", "o": "长坡厚雪总结 Vitalik 最新观点：不要迷信传统金融（TradFi）所谓的「可撤销保护」，现实中大量受害者被骗后银行根本无法帮忙追回资金；反过来，加密行业也不必死磕「交易绝对不可逆」这一教条，完全可以依托形式化验证设计「可选的交易撤销窗口」（例如两天缓冲期，在最终确认前可按预设规则撤回），把保护规则的定义权交还给用户自己，相比传统金融模糊且时灵时不灵的售后更具确定性价值。", "cm": ["推文刚刚发出，评论区暂无独立观点补充。"], "th": "这是加密原生安全观一次非常成熟的范式松动。长期以来「Code is Law、链上不可逆」既是加密资产抗审查的基石，也是阻碍大众大规模采用的最大心理门槛——一次钓鱼签名就足以清零全部身家。如果能在钱包与协议层默认支持「分层缓冲窗口」（比如小额即时结算、大额自动触发 48 小时延时撤销与多签熔断），加密金融就有机会兼得「规则透明可验证」与「容错防盗」两头优势。", "l": 1, "rt": 0, "r": 0, "v": "104", "u": "https://x.com/zhuanbidao/status/2132089718913274285"}, {"i": 19, "t": "#BTW 控盘操盘风波中 Gate 率先发声，引发中小交易所竞争策略讨论", "c": "加密 / Web3", "tm": "12-13 14:30", "a": "sklaozhang", "n": "深空老张", "o": "深空老张（@sklaozhang）针对近期 #BTW 代币涉嫌恶意操纵一事点评称，令人意外的是 Gate 率先公开表态发声，猜测是否因为中小体量交易所面对核心用户流失压力更大、不得不更积极护盘表态；他在追评中补充称，原本以为 #BTW 筹码集中度仅 97%，没想到已高达 99%，这种极端控筹盘几乎可以像「貔貅盘」一样任意拉盘。", "cm": ["评论区主要为作者本人补充的筹码集中度（97%→99%）观察，暂无外部跟评。"], "th": "在存量博弈的加密市场里，极端控筹小币种的插针与恶意操纵已成为最伤散户信任的毒瘤。头部所因为流动性护城河深厚往往选择冷处理，而二线交易所如果能通过更快介入风控、公开披露异常筹码与做市行为来建立「护散户」口碑，反而是一条差异化获客的路径——当然，前提是这类表态不能流于公关姿态，而要落在上币审核与异常交易熔断机制上。", "l": 0, "rt": 0, "r": 0, "v": "131", "u": "https://x.com/sklaozhang/status/2132000243311124658"}, {"i": 20, "t": "AI 强到让人产生「许愿资格焦虑」，向阳乔木呼吁少内耗、多线下见真人", "c": "其他", "tm": "12-13 17:54", "a": "vista8", "n": "向阳乔木", "o": "向阳乔木（@vista8）发文感慨，最近 AI 强到让身边不少朋友都快 emo 了，甚至觉得自己「连给 AI 许愿的资格都不够」、发挥不出 AI 的最大价值。他建议大家别被这种焦虑裹挟，多线下见见真人朋友、一起吃喝聊天才是正事，并顺带约长沙 SEO 大会与下周上海火山引擎活动的线下见面。", "cm": ["@X_GavinXu（获赞最高）：精辟点醒——完全没必要执着于「发挥 AI 的最大价值」，就像买顶配电脑多数人只用 10% 性能，只要解决了手头问题、让自己过得更舒服就值回票价，「别把自己活成给 AI 考满分的打工人」。", "@leonlyzhou：吐槽连「给 AI 许愿」都卷起来了，说明工具越强人越怕自己没用。", "@tonyyan_april / @yWendyBrown5ayr：表示人与人之间有温度的情绪价值不可替代，AI 终究不会陪着撸串碰杯。"], "th": "评论区那句「别把自己活成给 AI 考满分的打工人」值得贴在每个重度 AI 用户的屏幕角落。过去几个月技术迭代节奏过快，社交媒体的「顶级玩家演示」不断制造一种错觉，仿佛没把最新模型压榨到 100% 潜能就是落伍。实际上，工具的意义在于服务人的真实生活与业务目标，而非反过来给人布置一份永远考不完的效率考卷；适当抽离信息流、回到线下真实人际链接，反而是保持判断力的最好校准方式。", "l": 31, "rt": 0, "r": 18, "v": "5217", "u": "https://x.com/vista8/status/2132051627607785895"}, {"i": 21, "t": "向阳乔木谈产品铁律：必须先「吃自己狗粮」，预告多款工具即将整合合体", "c": "其他", "tm": "12-13 14:47", "a": "vista8", "n": "向阳乔木", "o": "向阳乔木简短发文强调「做产品还是要吃自己的狗粮」，并透露自己手头的多款在用产品很快都将合并进一个统一的新产品中（配图展示其正在密集自用的产品界面）。", "cm": ["@jinjiaodawang_z：辛辣吐槽现在 X 上十个做 AI 套壳的九个自己压根不用，全靠录 30 秒假演示骗人开年费，自己真用两天估计都想顺着网线扇自己一巴掌。", "@yWendyBrown5ayr / @xuy1220：一致认可「自用才是最好的检验」，自己高频用起来的产品才靠谱。"], "th": "在 AI 编程让「一天搓一个产品」变得毫无门槛的当下，独立开发者最稀缺的早已不是上线速度，而是持续打磨的耐心与真实痛点校验。把分散的多个小工具收口整合进自己每天高频使用的单一产品（如其此前预告即将开源的大一统阅读器 Sip），不仅能靠「吃狗粮」第一时间暴露体验毛刺，也比不断追热点做一次性套壳站更容易沉淀长期复利。", "l": 25, "rt": 1, "r": 12, "v": "6559", "u": "https://x.com/vista8/status/2132004579529433361"}, {"i": 22, "t": "开源工具「古诗文起名」：从诗经楚辞唐诗宋词一键选字并生成出处卡片", "c": "其他", "tm": "12-13 15:30", "a": "GitHub_Daily", "n": "GitHubDaily", "o": "GitHubDaily 推荐了一款轻量开源项目「古诗文起名」：以刘长卿「泠泠七弦上，静听松风寒」首尾取字配林姓得出「林泠寒」为例，用户只需填入姓氏，即可在《诗经》《楚辞》、唐诗、宋词中挑选典籍来源，每次生成 6 个候选名字，并能连同原诗句与出处一键生成精美卡片发给家人挑选。", "cm": ["评论区暂无独立网友讨论。"], "th": "在一众动辄 3D 渲染与多 Agent 编排的硬核项目之外，这类切口极小、审美在线、能解决具体家庭场景需求的小开源工具反而自带温度和传播力。「名字 + 原句 + 出处卡片」的设计把传统取名从翻厚词典变成了轻快的家庭共创体验，也是轻量工具类产品「小而美」的典型示范。", "l": 4, "rt": 0, "r": 0, "v": "1767", "u": "https://x.com/GitHub_Daily/status/2132015208126353619"}];
+  const byIdx = {}; DATA.forEach(p => { byIdx[p.i] = p; });
+  const esc = s => (s || "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const rich = s => esc(s)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/@([A-Za-z0-9_]{2,})/g, '<span class="h">@$1</span>');
+  const fmt = n => !n ? "0" : (n >= 10000 ? (n / 10000).toFixed(1).replace(/\.0$/, "") + "万" : n.toLocaleString());
+
+  const drw = document.getElementById("drw");
+  const dbg = document.getElementById("dbg");
+  let last = null;
+
+  function open(i, src) {
+    const p = byIdx[i];
+    if (!p) return;
+    last = src || null;
+    document.getElementById("dcat").textContent = p.c;
+    document.getElementById("dtime").textContent = p.tm;
+    document.getElementById("dtitle").textContent = p.t;
+    document.getElementById("dmeta").innerHTML =
+      '<span class="d-by">@' + esc(p.a || "") + (p.n ? " " + esc(p.n) : "") + "</span>" +
+      "<span><b>" + fmt(p.l) + "</b> 赞</span>" +
+      "<span><b>" + fmt(p.rt) + "</b> 转发</span>" +
+      "<span><b>" + fmt(p.r) + "</b> 回复</span>" +
+      "<span><b>" + esc(p.v || "—") + "</b> 浏览</span>" +
+      "<span><b>" + p.cm.length + "</b> 条精选评论</span>";
+    document.getElementById("dorig").textContent = p.o || "（原文为空）";
+    document.getElementById("dcm").innerHTML = p.cm.length
+      ? p.cm.map(c => {
+          const m = c.match(/^(@[A-Za-z0-9_]+)\s*[:：]\s*(.*)$/);
+          return m
+            ? '<li><span class="h">' + esc(m[1]) + "</span><span>" + rich(m[2]) + "</span></li>"
+            : "<li><span>" + rich(c) + "</span></li>";
+        }).join("")
+      : '<li><span style="color:var(--ink-3)">这条没有值得摘的评论。</span></li>';
+    document.getElementById("dth").innerHTML = rich(p.th) || "—";
+    document.getElementById("dlink").href = p.u || "#";
+    drw.classList.add("on"); dbg.classList.add("on");
+    drw.setAttribute("aria-hidden", "false");
+    document.body.classList.add("locked");
+    drw.querySelector(".d-body").scrollTop = 0;
+  }
+
+  function close() {
+    drw.classList.remove("on"); dbg.classList.remove("on");
+    drw.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("locked");
+    if (last) last.focus();
+  }
+
+  document.querySelectorAll(".card,.lead").forEach(c => {
+    const go = () => open(c.dataset.i, c);
+    c.addEventListener("click", e => { if (e.target.closest("a")) return; go(); });
+    c.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
+    });
+  });
+  document.getElementById("dclose").addEventListener("click", close);
+  dbg.addEventListener("click", close);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+
+  document.querySelectorAll(".batch").forEach(b => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll(".batch").forEach(x => x.classList.remove("on"));
+      b.classList.add("on");
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
