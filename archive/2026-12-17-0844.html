@@ -1,0 +1,1098 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intelligence · 12.17 · 早报</title>
+<style>
+/* ============================================================
+   Personal Intelligence Briefing
+   视觉世界：情报分析员的软木板
+   信息不是列表，是被钉住的、有重叠的、被批注过的物件
+   —— 视觉锚点来自数据本身，不是配图
+   ============================================================ */
+
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;600;900&display=swap");
+
+:root{
+  --board:#C4B49A;
+  --board-hi:#D6C9B0;
+  --board-lo:#AC9A7C;
+  --paper:#FCFBF7;
+  --paper-warm:#F7F2E5;
+  --paper-aged:#EFE8D5;
+  --ink:#191917;
+  --ink-2:#44433F;
+  --ink-3:#78766D;
+  --moss:#556B4C;
+  --moss-bright:#7D9468;
+  --rust:#B04A2E;
+  --amber:#D9A441;
+  --tape:rgba(255,253,246,.5);
+  --serif:"Fraunces","Noto Serif SC","Songti SC",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",sans-serif;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:
+    radial-gradient(ellipse 110% 70% at 15% -5%, var(--board-hi), transparent 55%),
+    radial-gradient(ellipse 90% 80% at 90% 105%, var(--board-lo), transparent 50%),
+    var(--board);
+  background-attachment:fixed;
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.72;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(0,0,0,.07) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 70% 60%, rgba(0,0,0,.05) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 40% 80%, rgba(255,255,255,.09) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 90% 20%, rgba(255,255,255,.07) 0 1px, transparent 1.5px);
+  background-size:6px 6px,9px 9px,11px 11px,7px 7px;
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse at center, transparent 35%, rgba(70,50,20,.22) 100%);
+}
+
+.wrap{position:relative;z-index:1;max-width:1520px;margin:0 auto;padding:40px 34px 48px;
+  min-height:100vh;display:flex;flex-direction:column}
+.grid,.notes-strip,.lead,.batches,.masthead{flex:0 0 auto}
+.desk-foot{margin-top:auto}
+
+/* ---------- 名牌 ---------- */
+
+.masthead{
+  display:flex;align-items:flex-end;gap:26px;flex-wrap:wrap;
+  margin-bottom:34px;padding-bottom:20px;
+  border-bottom:2px solid rgba(25,25,23,.2);
+}
+.mast-name{font-family:var(--serif);font-size:42px;font-weight:900;line-height:.92;
+  letter-spacing:-.035em;color:var(--ink)}
+.mast-sub{font-family:var(--mono);font-size:10px;letter-spacing:.16em;
+  color:rgba(25,25,23,.55);margin-top:8px}
+.mast-date{margin-left:auto;text-align:right;font-family:var(--serif);font-weight:600;line-height:1}
+.mast-date .d{font-size:34px;letter-spacing:-.02em}
+.mast-date .w{font-family:var(--mono);font-size:10px;letter-spacing:.14em;
+  color:rgba(25,25,23,.6);margin-top:6px}
+
+/* ---------- 批次夹子 ---------- */
+
+.batches{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:40px}
+.batches-label{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;
+  color:rgba(25,25,23,.45);margin-right:4px}
+.batch{
+  position:relative;padding:7px 15px 8px;
+  background:var(--paper-warm);
+  border:1px solid rgba(25,25,23,.14);
+  box-shadow:0 2px 0 rgba(0,0,0,.07), 0 1px 3px rgba(0,0,0,.05);
+  font-family:var(--mono);font-size:11.5px;color:var(--ink-2);
+  cursor:pointer;transition:transform .15s, box-shadow .15s;
+}
+.batch::before{
+  content:"";position:absolute;top:-4px;left:50%;transform:translateX(-50%) rotate(-1deg);
+  width:20px;height:7px;background:var(--tape);box-shadow:0 1px 1px rgba(0,0,0,.06);
+}
+.batch:hover{transform:translateY(-2px);box-shadow:0 4px 0 rgba(0,0,0,.09), 0 3px 8px rgba(0,0,0,.07)}
+.batch.on{background:var(--ink);color:var(--paper);border-color:var(--ink);transform:translateY(-2px)}
+.batch.on::before{background:rgba(217,164,65,.75)}
+
+/* ---------- 头条：钉住的大卡 ---------- */
+
+.lead{
+  position:relative;
+  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+  background:var(--paper);
+  box-shadow:0 1px 0 rgba(0,0,0,.05), 0 10px 30px rgba(60,40,10,.16), 0 3px 8px rgba(60,40,10,.08);
+  margin-bottom:22px;
+  transform:rotate(-.3deg);
+}
+.lead::before{
+  content:"";position:absolute;top:-13px;left:34px;
+  width:92px;height:25px;background:var(--tape);
+  box-shadow:0 2px 4px rgba(0,0,0,.09);transform:rotate(-2.5deg);z-index:3;
+}
+.lead::after{
+  content:"";position:absolute;bottom:-12px;right:48px;
+  width:70px;height:22px;background:var(--tape);
+  box-shadow:0 2px 3px rgba(0,0,0,.07);transform:rotate(1.8deg);z-index:3;
+}
+
+/* 头条左侧：数据可视化面板 */
+.lead-viz{
+  position:relative;padding:30px 30px 26px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.5), transparent 40%),
+    var(--paper-warm);
+  border-right:1px solid rgba(25,25,23,.1);
+  display:flex;flex-direction:column;gap:16px;
+}
+.viz-kicker{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:var(--ink-3)}
+
+.viz-score{
+  display:flex;align-items:flex-end;gap:10px;
+  font-family:var(--serif);line-height:.85;
+}
+.viz-score .n{font-size:88px;font-weight:900;letter-spacing:-.05em;color:var(--ink)}
+.viz-score .of{font-family:var(--mono);font-size:11px;color:var(--ink-3);padding-bottom:10px}
+
+.viz-bar{
+  position:relative;height:8px;background:rgba(25,25,23,.1);overflow:hidden;
+}
+.viz-bar i{position:absolute;inset:0;width:92%;background:var(--moss);display:block}
+.viz-bar::after{
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg, transparent 0 9%, rgba(25,25,23,.12) 9% 10%);
+}
+
+.viz-row{display:flex;justify-content:space-between;align-items:baseline;
+  padding-top:9px;border-top:1px solid rgba(25,25,23,.1);font-size:12px;color:var(--ink-3)}
+.viz-row b{font-family:var(--mono);font-size:15px;color:var(--ink);font-weight:500}
+
+/* 迷你趋势：用条形模拟互动分布 */
+.spark{display:flex;align-items:flex-end;gap:3px;height:44px;margin-top:2px}
+.spark i{flex:1;background:rgba(85,107,76,.35);display:block;min-height:3px}
+.spark i.hi{background:var(--moss)}
+
+.lead-body{padding:34px 36px 30px;display:flex;flex-direction:column;gap:13px}
+.lead-eyebrow{display:flex;align-items:center;gap:12px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--ink-3)}
+.lead-eyebrow .rule{flex:1;height:1px;background:rgba(25,25,23,.14)}
+.lead-title{
+  font-family:var(--serif);font-size:clamp(28px,3vw,40px);font-weight:900;
+  line-height:1.16;letter-spacing:-.028em;margin:0;color:var(--ink);
+}
+.lead-sum{font-size:15px;line-height:1.88;color:var(--ink-2);margin:0;max-width:33em}
+.lead-foot{
+  margin-top:auto;padding-top:16px;border-top:1px solid rgba(25,25,23,.12);
+  display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;
+  font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+}
+.lead-foot b{color:var(--ink);font-weight:500}
+.lead-open{margin-left:auto;font-family:var(--sans);font-size:12.5px;font-weight:600;
+  color:var(--moss);cursor:pointer;border-bottom:1.5px solid var(--moss);padding-bottom:1px}
+
+/* ---------- 主体网格：不对称 ---------- */
+
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:24px 20px;align-items:start;margin-bottom:8px}
+
+.card{
+  position:relative;background:var(--paper);cursor:pointer;
+  box-shadow:0 1px 0 rgba(0,0,0,.05), 0 7px 20px rgba(60,40,10,.13), 0 2px 4px rgba(60,40,10,.06);
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+.card:hover{
+  transform:translateY(-5px) rotate(0deg) !important;
+  box-shadow:0 2px 0 rgba(0,0,0,.05), 0 16px 38px rgba(60,40,10,.2), 0 5px 10px rgba(60,40,10,.09);
+}
+.card::before{
+  content:"";position:absolute;top:-9px;left:50%;z-index:2;
+  width:52px;height:17px;background:var(--tape);
+  box-shadow:0 1px 3px rgba(0,0,0,.07);
+}
+.card:nth-child(2n)::before{transform:translateX(-50%) rotate(2.2deg)}
+.card:nth-child(3n)::before{transform:translateX(-50%) rotate(-2.8deg);left:38%}
+.card:nth-child(5n)::before{transform:translateX(-50%) rotate(1.4deg);left:64%}
+
+/* 尺寸分级：8+4、6+6、4+4 各成一行，最小 4 栏（≈1/3 宽），不再出现 3 栏窄卡 */
+.card.s-a{grid-column:span 8;transform:rotate(.35deg)}
+.card.s-b{grid-column:span 4;transform:rotate(-.45deg)}
+.card.s-c{grid-column:span 6;transform:rotate(.28deg)}
+.card.s-d{grid-column:span 6;transform:rotate(-.32deg)}
+.card.s-e{grid-column:span 4;transform:rotate(.4deg)}
+.card.s-f{grid-column:span 4;transform:rotate(-.5deg)}
+.card.s-g{grid-column:span 4;transform:rotate(.45deg)}
+.card.s-h{grid-column:span 4;transform:rotate(-.28deg)}
+.card.s-i{grid-column:span 4;transform:rotate(.32deg)}
+
+.card-body{padding:22px 22px 20px}
+.card.s-f .card-body,.card.s-g .card-body,.card.s-h .card-body,.card.s-i .card-body{padding:20px 20px 18px}
+
+.card-meta{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 9px;margin-bottom:8px;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;color:var(--ink-3)}
+.card-score{font-weight:500;color:var(--moss)}
+.card-cat{color:var(--ink-2)}
+.card-author{
+  color:var(--moss);font-weight:600;font-size:12.5px;letter-spacing:0;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.card-author::before{content:"· ";color:var(--ink-3);font-weight:400}
+.card-time{margin-left:auto;white-space:nowrap}
+.lead-by{
+  font-family:var(--mono);font-size:11px;letter-spacing:.03em;color:var(--ink-2);
+  font-weight:500;white-space:nowrap;
+}
+
+.card-title{font-family:var(--serif);font-weight:600;line-height:1.34;
+  letter-spacing:-.014em;margin:0 0 8px;color:var(--ink)}
+.card.s-a .card-title{font-size:23px}
+.card.s-b .card-title{font-size:19px}
+.card.s-c .card-title{font-size:19px}
+.card.s-d .card-title{font-size:17.5px}
+.card.s-e .card-title{font-size:16px}
+.card.s-f .card-title{font-size:16px}
+.card.s-g .card-title,.card.s-h .card-title{font-size:14.5px}
+.card.s-i .card-title{font-size:14.5px}
+
+.card-sum{font-size:13.5px;line-height:1.72;color:var(--ink-2);margin:0 0 12px;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card.s-e .card-sum,.card.s-f .card-sum,.card.s-g .card-sum,.card.s-h .card-sum,.card.s-i .card-sum{
+  -webkit-line-clamp:2;font-size:12.5px}
+
+/* 每张卡底部的「证据条」 */
+.card-evidence{
+  display:flex;gap:14px;align-items:baseline;
+  padding-top:10px;border-top:1px solid rgba(25,25,23,.1);
+  font-family:var(--mono);font-size:9.5px;color:var(--ink-3);
+}
+.card-evidence b{color:var(--ink-2);font-weight:500}
+.evidence-dot{width:5px;height:5px;border-radius:50%;background:var(--moss);display:inline-block;
+  margin-right:4px;vertical-align:middle}
+
+/* 手写批注 */
+.scribble{
+  position:absolute;z-index:3;
+  font-family:var(--mono);font-size:9px;letter-spacing:.05em;color:var(--rust);
+  background:rgba(255,250,232,.94);padding:2px 7px;
+  box-shadow:0 1px 3px rgba(0,0,0,.12);
+  transform:rotate(-3.5deg);white-space:nowrap;
+}
+.scribble.tr{top:-13px;right:14px}
+.scribble.bl{bottom:-11px;left:18px;transform:rotate(2.4deg)}
+.scribble.tl{top:-12px;left:14px;transform:rotate(3deg)}
+
+/* ---------- 观点便签 ---------- */
+
+.notes-strip{margin:52px 0 0;padding-top:32px;border-top:2px solid rgba(25,25,23,.2)}
+.notes-head{display:flex;align-items:baseline;gap:16px;margin-bottom:20px}
+.notes-head h2{font-family:var(--serif);font-size:27px;font-weight:900;
+  letter-spacing:-.025em;margin:0}
+.notes-head .count{font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
+
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:16px}
+.note{
+  position:relative;padding:17px 17px 15px;
+  font-size:12.8px;line-height:1.68;color:var(--ink-2);
+  box-shadow:0 3px 10px rgba(60,40,10,.13), 0 1px 2px rgba(0,0,0,.06);
+}
+.note::before{
+  content:"";position:absolute;top:-8px;left:50%;transform:translateX(-50%) rotate(-2deg);
+  width:44px;height:15px;background:var(--tape);
+}
+.note.yellow{background:#F5E7A3;transform:rotate(-1.4deg)}
+.note.blue{background:#CCDDE3;transform:rotate(1deg)}
+.note.pink{background:#EED2CB;transform:rotate(-.7deg)}
+.note.green{background:#D5E0C8;transform:rotate(1.6deg)}
+.note.yellow:nth-child(2){transform:rotate(.9deg)}
+.note.blue:nth-child(3){transform:rotate(-1.2deg)}
+
+.note-tag{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.15em;
+  color:rgba(25,25,23,.48);margin-bottom:5px}
+.note b{display:block;font-family:var(--serif);font-size:13.5px;font-weight:600;
+  color:var(--ink);margin-bottom:4px}
+.note .n{display:block;margin-top:9px;padding-top:7px;border-top:1px solid rgba(25,25,23,.1);
+  font-family:var(--mono);font-size:9px;letter-spacing:.04em;color:rgba(25,25,23,.45)}
+
+/* ---------- 底部 ---------- */
+
+.desk-foot{
+  margin-top:58px;padding-top:22px;border-top:1px solid rgba(25,25,23,.16);
+  display:flex;gap:26px;align-items:baseline;flex-wrap:wrap;
+  font-family:var(--mono);font-size:10.5px;color:rgba(25,25,23,.55);
+}
+.desk-foot b{color:var(--ink);font-weight:500}
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width:1180px){
+  .card.s-a,.card.s-b{grid-column:span 12}
+  .card.s-c,.card.s-d,.card.s-e{grid-column:span 6}
+  .card.s-f,.card.s-g,.card.s-h,.card.s-i{grid-column:span 6}
+}
+@media (max-width:860px){
+  .wrap{padding:28px 16px 70px}
+  .masthead{gap:14px;margin-bottom:26px}
+  .mast-name{font-size:30px}
+  .mast-date .d{font-size:26px}
+  .batches{gap:7px;margin-bottom:30px}
+  .batch{padding:6px 11px 7px;font-size:10.5px}
+  .lead{grid-template-columns:1fr}
+  .lead-viz{border-right:0;border-bottom:1px solid rgba(25,25,23,.1);padding:24px 22px}
+  .viz-score .n{font-size:64px}
+  .lead-body{padding:26px 22px}
+  .card.s-a,.card.s-b,.card.s-c,.card.s-d,.card.s-e,.card.s-f,.card.s-g,.card.s-h,.card.s-i{grid-column:span 12}
+  .card,.lead{transform:none !important}
+  .scribble{display:none}
+  .notes{grid-template-columns:1fr 1fr}
+}
+@media (max-width:520px){
+  .notes{grid-template-columns:1fr}
+  .card-title{font-size:17px !important}
+}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important;animation:none !important}
+  .card:hover,.batch:hover{transform:none !important}
+}
+:focus-visible{outline:2px solid var(--moss);outline-offset:3px}
+
+/* ---------- 总览条（build-desk 新增）---------- */
+
+.overview-strip{
+  position:relative;margin:0 0 26px;padding:18px 22px 18px 24px;
+  background:var(--paper-warm);
+  box-shadow:0 2px 8px rgba(60,40,10,.08);
+  transform:rotate(-.2deg);
+}
+.overview-strip::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--moss);
+}
+.overview-strip::after{
+  content:"";position:absolute;top:-8px;right:30px;
+  width:46px;height:15px;background:var(--tape);
+  box-shadow:0 1px 2px rgba(0,0,0,.06);transform:rotate(2deg);
+}
+.ov-label{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;
+  color:var(--ink-3);margin-bottom:8px;
+}
+.ov-text{
+  margin:0;font-family:var(--serif);font-size:16.5px;line-height:1.95;
+  color:var(--ink);max-width:46em;
+}
+
+/* ---------- 卡片原推链接 ---------- */
+
+.card-link{
+  margin-left:auto;font-family:var(--mono);font-size:9.5px;
+  color:var(--moss);text-decoration:none;
+  border-bottom:1px solid rgba(85,107,76,.4);padding-bottom:1px;
+}
+.card-link:hover{border-bottom-color:var(--moss)}
+
+/* ---------- 头条原推链接 ---------- */
+
+.lead-open{
+  text-decoration:none;
+}
+
+/* ---------- 便签里的长标题 ---------- */
+
+.note b{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+
+@media (max-width:860px){
+  .overview-strip{padding:16px 18px 16px 20px;transform:none}
+  .ov-text{font-size:15px}
+}
+
+/* ---------- 板块分隔条 ---------- */
+
+.sec{margin:38px 0 4px}
+.sec:first-of-type{margin-top:46px}
+.sec-head{display:flex;align-items:center;gap:14px;margin:0 6px 18px}
+.sec-no{
+  font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--paper);
+  background:var(--rust);padding:3px 7px 2px;border-radius:1px;transform:rotate(-1.6deg);
+}
+.sec-name{
+  font-family:var(--serif);font-size:27px;font-weight:900;margin:0;letter-spacing:-.01em;
+  color:var(--ink);
+}
+.sec-rule{flex:1;height:2px;background:rgba(25,25,23,.45)}
+.sec-count{
+  font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:rgba(25,25,23,.55);
+  text-transform:uppercase;
+}
+.card-more{
+  margin-left:auto;font-family:var(--sans);font-size:11.5px;font-weight:600;
+  color:var(--moss);opacity:.7;transition:opacity .15s,transform .15s;
+}
+.card:hover .card-more{opacity:1;transform:translateX(2px)}
+.card,.lead{cursor:pointer}
+
+/* ---------- 详情抽屉 ---------- */
+
+.drawer-bg{
+  position:fixed;inset:0;background:rgba(32,26,18,.44);
+  opacity:0;pointer-events:none;transition:opacity .22s ease;z-index:60;
+}
+.drawer-bg.on{opacity:1;pointer-events:auto}
+
+.drawer{
+  position:fixed;top:0;right:0;height:100%;width:min(640px,94vw);z-index:61;
+  background:var(--paper);display:flex;flex-direction:column;
+  transform:translateX(103%);transition:transform .3s cubic-bezier(.22,.8,.3,1);
+  box-shadow:-22px 0 60px rgba(18,14,8,.32);
+  border-left:1px solid rgba(25,25,23,.14);
+}
+.drawer.on{transform:none}
+
+.d-top{display:flex;align-items:center;gap:10px;padding:20px 28px 0}
+.d-cat{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--rust);border:1px solid rgba(176,74,46,.38);padding:3px 8px 2px;border-radius:1px;
+}
+.d-time{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--ink-3)}
+.d-close{
+  margin-left:auto;border:0;background:transparent;color:var(--ink-3);
+  font-size:16px;line-height:1;cursor:pointer;padding:6px 8px;border-radius:3px;
+}
+.d-close:hover{background:rgba(25,25,23,.06);color:var(--ink)}
+
+.d-title{
+  font-family:var(--serif);font-size:28px;font-weight:900;line-height:1.34;
+  letter-spacing:-.01em;margin:16px 28px 0;color:var(--ink);
+}
+.d-meta{
+  display:flex;flex-wrap:wrap;gap:6px 16px;margin:16px 28px 0;padding-bottom:16px;
+  border-bottom:2px solid rgba(25,25,23,.55);
+  font-family:var(--mono);font-size:10px;letter-spacing:.05em;color:var(--ink-3);
+}
+.d-meta b{color:var(--ink);font-weight:500;font-size:12px;margin-right:3px}
+.d-meta .d-by{color:var(--moss);font-weight:600;font-size:12.5px;letter-spacing:0}
+
+.d-body{padding:22px 28px 10px;overflow-y:auto;flex:1;overscroll-behavior:contain}
+.d-sec{margin-bottom:26px}
+.d-sec-h{
+  display:flex;align-items:center;gap:9px;margin-bottom:10px;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3);
+}
+.d-sec-h::after{content:"";flex:1;height:1px;background:rgba(25,25,23,.13)}
+.d-orig{
+  font-family:var(--serif);font-size:17.5px;line-height:1.92;color:var(--ink);
+  margin:0;white-space:pre-wrap;
+}
+.d-cm{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.d-cm li{display:flex;gap:10px;font-size:14px;line-height:1.75;color:var(--ink-2)}
+.d-cm .h{
+  flex:0 0 auto;max-width:132px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-family:var(--mono);font-size:11.5px;color:var(--moss);padding-top:2px;
+}
+.d-cm strong{color:var(--ink);font-weight:600}
+.d-th{
+  font-family:var(--sans);font-size:14.5px;line-height:1.95;color:var(--ink-2);margin:0;
+  background:var(--paper-warm);border-left:3px solid var(--rust);padding:15px 17px;
+}
+.d-th strong{color:var(--ink);font-weight:700}
+.d-foot{padding:14px 28px 22px;border-top:1px solid rgba(25,25,23,.12);background:var(--paper)}
+.d-foot a{
+  font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--moss);text-decoration:none;
+}
+.d-foot a:hover{text-decoration:underline}
+
+body.locked{overflow:hidden}
+
+@media (max-width:760px){
+  .drawer{width:100%}
+  .d-title{font-size:22px;margin:12px 20px 0}
+  .d-top{padding:16px 20px 0}
+  .d-meta{margin:12px 20px 0}
+  .d-body{padding:18px 20px 8px}
+  .sec-name{font-size:21px}
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div>
+      <div class="mast-name">Intelligence</div>
+      <div class="mast-sub">PERSONAL BRIEFING · 情报桌 · 早报</div>
+    </div>
+    <div class="mast-date">
+      <div class="d">12.17</div>
+      <div class="w">周四 · 2026</div>
+    </div>
+  </header>
+
+  <div class="batches">
+    <span class="batches-label">批次</span>
+    <button class="batch on">09:00</button>
+    <button class="batch">13:00</button>
+    <button class="batch">18:00</button>
+    <button class="batch">22:00</button>
+  </div>
+
+  <section class="overview-strip">
+    <div class="ov-label">今日总览</div>
+    <p class="ov-text">今晨的主线是「Agent 工程化与企业级基建」：马斯克转发 Anthropic 报告称其内部 Agent 工时一年增长约 500 倍，并把话题引向 Starlink 带宽；Anthropic 被曝洽谈 170 亿美元债务融资采购英伟达 GPU，算力融资开始走重资产信贷模式。模型侧，Google 发布 Gemini Live 1 与全双工 Live Duplex 1，语音实时对话榜占据第一和第三，但定价约为 GPT-Live 近两倍。应用侧，Grok Bot 一口气更新订位、购物车、腕上与团队协作等 13 项能力；宝玉拆解跨国骗招案与 Codex Skydive 源码，提醒多账号拆任务正成为绕过模型风控的现实难题。加密板块聚焦巨鲸吸筹、Circle USYC 代币化美债基金破 25 亿美元与 SEC 对加密借贷池的边界澄清。</p>
+  </section>
+
+
+  <article class="lead" data-i="0" tabindex="0" role="button">
+    <div class="lead-viz">
+      <div class="viz-kicker">IMPORTANCE / 重要性</div>
+      <div class="viz-score">
+        <span class="n">95</span>
+        <span class="of">/ 100</span>
+      </div>
+      <div class="viz-bar"><i style="width:95%"></i></div>
+      <div class="spark">
+        <i style="height:22%"></i><i style="height:38%"></i><i style="height:30%"></i>
+        <i style="height:64%"></i><i class="hi" style="height:100%"></i><i style="height:82%"></i>
+        <i style="height:48%"></i><i style="height:34%"></i><i style="height:26%"></i>
+        <i style="height:18%"></i><i style="height:12%"></i><i style="height:8%"></i>
+      </div>
+      <div class="viz-row"><span>赞</span><b>1.2万</b></div>
+      <div class="viz-row"><span>转发</span><b>1,128</b></div>
+      <div class="viz-row"><span>评论</span><b>774</b></div>
+      <div class="viz-row"><span>浏览</span><b>222.5万</b></div>
+    </div>
+    <div class="lead-body">
+      <div class="lead-eyebrow">
+        <span>AI / 科技</span>
+        <span class="rule"></span>
+        <span class="lead-by">@elonmusk Elon Musk · 12-16 23:57</span>
+      </div>
+      <h1 class="lead-title">⚡ 马斯克转 Anthropic 报告：Agent 工时一年增约 500 倍，通信带宽需求将涨 1000 倍</h1>
+      <p class="lead-sum">马斯克转发 Anthropic Institute 报告并评论：Agents 会把通信带宽需求推高 1000 倍以上，利好 Starlink。报告称自 2025 年底以来 Anthropic 的 AI Agent 工作时间增长约 500 倍，</p>
+      <div class="lead-foot">
+        <span><b>3</b> 条评论</span>
+        <span><b>184</b> 字解读</span>
+        <span class="lead-open">展开全文 ›</span>
+      </div>
+    </div>
+  </article>
+
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-no">01</span>
+      <h2 class="sec-name">AI / 科技</h2>
+      <span class="sec-rule"></span>
+      <span class="sec-count">14 条</span>
+    </div>
+    <div class="grid">
+      <article class="card s-a" data-i="3" tabindex="0" role="button" aria-label="马斯克转「What's new in Grok @Bot」：腕上入口、订位、购物车等 13 项更新">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">86</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@elonmusk Elon Musk</span>
+            <span class="card-time">12-17 01:44</span>
+          </div>
+          <h3 class="card-title">马斯克转「What's new in Grok @Bot」：腕上入口、订位、购物车等 13 项更新</h3>
+          <p class="card-sum">马斯克以一句「Grok upgrades」转发 的更新清单：Bot on my wrist（腕上 Bot）、Point &amp; chat、Reservations、Fin-ance、Pages 2.0、Shopping cart、Reply g…</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>4,612 赞</span>
+            <span><b>510</b> 转</span>
+            <span><b>3</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-b" data-i="5" tabindex="0" role="button" aria-label="宝玉推荐《Codex 里的 Skydive 是如何实现桌面端 Computer Use 的》：两万多字源码拆解">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">71</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@dotey 宝玉</span>
+            <span class="card-time">12-16 23:51</span>
+          </div>
+          <h3 class="card-title">宝玉推荐《Codex 里的 Skydive 是如何实现桌面端 Computer Use 的》：两万多字源码拆解</h3>
+          <p class="card-sum">宝玉转发推荐长文《Codex 里的 Skydive 是如何实现桌面端 Computer Use 的》。作者 在评论区说明全文约两万多字，对照 Pi 1.8 源码（12 月初发布）拆解，重点是 Coding Agent 尤其是 AgentSession；</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>252 赞</span>
+            <span><b>37</b> 转</span>
+            <span><b>3</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-c" data-i="6" tabindex="0" role="button" aria-label="Viktor Oddy：6.3 Astra 是第一个我会当设计师雇的模型">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">69</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@viktoroddy Viktor Oddy</span>
+            <span class="card-time">12-16 21:39</span>
+          </div>
+          <h3 class="card-title">Viktor Oddy：6.3 Astra 是第一个我会当设计师雇的模型</h3>
+          <p class="card-sum">Viktor Oddy 表示 6.3 Astra 是第一个他会以设计师身份雇佣的模型：给它这个 skill，它做出来的网站看起来像奢侈品广告，不用 Figma、不用 After Effects、不用手写动画。帖子附带了演示与技能包，引来多款创作工具联动讨论。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>151 赞</span>
+            <span><b>8</b> 转</span>
+            <span><b>4</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-d" data-i="12" tabindex="0" role="button" aria-label="宝玉：求把 Gemini app for Mac 和 Antigravity App 合并">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">69</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@dotey 宝玉</span>
+            <span class="card-time">12-17 01:17</span>
+          </div>
+          <h3 class="card-title">宝玉：求把 Gemini app for Mac 和 Antigravity App 合并</h3>
+          <p class="card-sum">宝玉吐槽「求求你们把 Gemini app for Mac 和 Antigravity App 合并了吧」，转发 Gemini App 刚给 Mac 版更新的三项功能，其中包括 Computer use 免费：可跨文件、应用和网页代点鼠标、打字和填表，</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>171 赞</span>
+            <span><b>2</b> 转</span>
+            <span><b>3</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-e" data-i="4" tabindex="0" role="button" aria-label="宝玉：Anthropic、OpenAI、Meta 联合披露跨国骗招案，Claude 被当「行政外包」">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">68</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@dotey 宝玉</span>
+            <span class="card-time">12-17 01:11</span>
+          </div>
+          <h3 class="card-title">宝玉：Anthropic、OpenAI、Meta 联合披露跨国骗招案，Claude 被当「行政外包」</h3>
+          <p class="card-sum">12 月 14 日三家联合披露莫斯科至少 52 人的空壳软件公司 Skala Technologies 诱骗低收入国家求职者赴俄参战。他们在 Facebook、Instagram 向津巴布韦、刚果（金）、厄瓜多尔等地投广告，</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>96 赞</span>
+            <span><b>10</b> 转</span>
+            <span><b>3</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-f" data-i="1" tabindex="0" role="button" aria-label="⚡ 宝玉：Google 发布 Gemini Live 1 与全双工 Live Duplex 1，语音榜占据第一和第三">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">66</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@dotey 宝玉</span>
+            <span class="card-time">12-17 04:53</span>
+          </div>
+          <h3 class="card-title">⚡ 宝玉：Google 发布 Gemini Live 1 与全双工 Live Duplex 1，语音榜占据第一和第三</h3>
+          <p class="card-sum">Google 发布两款实时语音模型。Gemini Live 1 面向客服、电话助理等语音 Agent，支持 70 多种语言，已接入 Gemini App 手机版 Gemini Live 免费使用；Live Duplex 1 面向开发者并以英语优化，</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>29 赞</span>
+            <span><b>4</b> 转</span>
+            <span><b>2</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-a" data-i="10" tabindex="0" role="button" aria-label="GitHubDaily：HiDesign 开源原型工作台，从一句话到可交互 HTML 原型">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">66</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@GitHub_Daily GitHubDaily</span>
+            <span class="card-time">12-16 21:30</span>
+          </div>
+          <h3 class="card-title">GitHubDaily：HiDesign 开源原型工作台，从一句话到可交互 HTML 原型</h3>
+          <p class="card-sum">GitHubDaily 介绍 HiDesign：面向产品团队的开源原型工作台，把写需求、画线框和做可交互 HTML 原型串在一起。输入一句话或贴参考图，先生成产品简介、3 套方向方案和功能清单，再在内置 Excalidraw 画布拉多屏流程，</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>41 赞</span>
+            <span><b>8</b> 转</span>
+            <span><b>1</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-b" data-i="11" tabindex="0" role="button" aria-label="良竹：《西游记》动画短片用 Kling 4.5 + 6.3 Astra 制作，被称「对传统动漫降维打击」">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">65</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@liangzhu_AI</span>
+            <span class="card-time">12-16 22:15</span>
+          </div>
+          <h3 class="card-title">良竹：《西游记》动画短片用 Kling 4.5 + 6.3 Astra 制作，被称「对传统动漫降维打击」</h3>
+          <p class="card-sum">良竹转发 B 站 UP 主「鹿幸lu」的《西游记》动画短片，称太屌了、全是细节、热血沸腾、已催更，并标注工具为 Kling 4.5 + 6.3 Astra，认为对传统动漫行业是降维打击。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>34 赞</span>
+            <span><b>2</b> 转</span>
+            <span><b>3</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-c" data-i="7" tabindex="0" role="button" aria-label="鸭哥：Orca 9 个月 17.7 万星，但「一个人开十几个 Agent」并不是更高级的用法">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">64</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@grapeot 鸭哥</span>
+            <span class="card-time">12-17 01:06</span>
+          </div>
+          <h3 class="card-title">鸭哥：Orca 9 个月 17.7 万星，但「一个人开十几个 Agent」并不是更高级的用法</h3>
+          <p class="card-sum">鸭哥引用开源 ADE 项目 Orca 不到 9 个月突破 17.7 万星、Meta 收购同领域 Conductor 的消息，称「一个人同时指挥十几个编程 Agent」的截图正在制造焦虑。他认为并发分两种：两百个简单可验证任务，</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>9 赞</span>
+            <span><b>1</b> 转</span>
+            <span><b>2</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-d" data-i="8" tabindex="0" role="button" aria-label="Orange AI：硅谷已经不怎么训视频模型了，但 Meta 的 muse video 2 有点厉害">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">64</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@oran_ge Orange AI</span>
+            <span class="card-time">12-17 07:44</span>
+          </div>
+          <h3 class="card-title">Orange AI：硅谷已经不怎么训视频模型了，但 Meta 的 muse video 2 有点厉害</h3>
+          <p class="card-sum">Orange AI 感慨「硅谷已经不怎么训视频模型了，但 Meta video 2 有点厉害」，转发 Alexandr Wang 发布的 muse video 2 与 muse image 2：支持生成、延展、编辑，画面与音频同步产生，从单条片段走向完整故事，</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>11 赞</span>
+            <span><b>1</b> 转</span>
+            <span><b>2</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-e" data-i="13" tabindex="0" role="button" aria-label="Bear Liu：用 AI 24×7 推进项目很可怕，Token 再生时间形成「增强回路」">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">64</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@bearliu Bear Liu</span>
+            <span class="card-time">12-16 22:51</span>
+          </div>
+          <h3 class="card-title">Bear Liu：用 AI 24×7 推进项目很可怕，Token 再生时间形成「增强回路」</h3>
+          <p class="card-sum">Bear Liu 分享用 AI 的一个大问题：会一直一直往下推进项目，24×7 随时不间断的状态很可怕。再加上 AI 有 Token 再生时间，想把额度用足就会同时跑几个项目，脑子很快被烧完。他这两周一边玩游戏一边工作，效率高时集中处理，</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>8 赞</span>
+            <span><b>0</b> 转</span>
+            <span><b>2</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-f" data-i="2" tabindex="0" role="button" aria-label="⚡ Anthropic 洽谈 170 亿美元债务融资，全部用于采购英伟达 GPU">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">63</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@zhuanbidao 长坡厚雪</span>
+            <span class="card-time">12-17 05:08</span>
+          </div>
+          <h3 class="card-title">⚡ Anthropic 洽谈 170 亿美元债务融资，全部用于采购英伟达 GPU</h3>
+          <p class="card-sum">长坡厚雪转述：Anthropic 正在洽谈 170 亿美元债务融资，全部用于采购英伟达 GPU，高盛、黑石、阿波罗牵头撮合，是英伟达 5000 亿美元算力合作框架下落地的首笔真实融资。评论补充该笔芯片债关键在于英伟达提供最高 25% 残值支持；</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>3 赞</span>
+            <span><b>0</b> 转</span>
+            <span><b>2</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-a" data-i="9" tabindex="0" role="button" aria-label="Berryxia.AI：Seedance 2.6 支持原生 4K，但不支持 45 秒直出">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">63</span>
+            <span class="card-cat">AI / 科技</span>
+            <span class="card-author">@berryxia Berryxia.AI</span>
+            <span class="card-time">12-16 21:49</span>
+          </div>
+          <h3 class="card-title">Berryxia.AI：Seedance 2.6 支持原生 4K，但不支持 45 秒直出</h3>
+          <p class="card-sum">Berryxia.AI 吐槽 Seedance 2.6 居然不支持 45 秒直出，但支持原生 4K 输出。她转发的介绍称字节在 FORCE 大会发布 Seedance 2.6（Dreamina 同步上线），主打长镜头一镜到底、多参考图、人物与跨画风一致性，</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>7 赞</span>
+            <span><b>0</b> 转</span>
+            <span><b>3</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-no">02</span>
+      <h2 class="sec-name">加密 / Web3</h2>
+      <span class="sec-rule"></span>
+      <span class="sec-count">3 条</span>
+    </div>
+    <div class="grid">
+      <article class="card s-a" data-i="14" tabindex="0" role="button" aria-label="长坡厚雪：比特币巨鲸 5 天增持近 4.6 万枚 BTC，约 20 亿美元">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">63</span>
+            <span class="card-cat">加密 / Web3</span>
+            <span class="card-author">@zhuanbidao 长坡厚雪</span>
+            <span class="card-time">12-17 06:07</span>
+          </div>
+          <h3 class="card-title">长坡厚雪：比特币巨鲸 5 天增持近 4.6 万枚 BTC，约 20 亿美元</h3>
+          <p class="card-sum">长坡厚雪称比特币巨鲸短短 5 天持续吸筹，增持近 46000 枚 BTC、价值约 20 亿美元；日均挖矿产出约 450 枚，这批筹码相当于一百多天的新增矿量。市场不少人还在等币价继续下探，但这种级别囤币值得接下来几个月盯着盘面。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>6 赞</span>
+            <span><b>0</b> 转</span>
+            <span><b>1</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-b" data-i="15" tabindex="0" role="button" aria-label="长坡厚雪：Circle 旗下 USYC 规模达 25.19 亿美元，成全球最大代币化美债基金">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">62</span>
+            <span class="card-cat">加密 / Web3</span>
+            <span class="card-author">@zhuanbidao 长坡厚雪</span>
+            <span class="card-time">12-17 08:14</span>
+          </div>
+          <h3 class="card-title">长坡厚雪：Circle 旗下 USYC 规模达 25.19 亿美元，成全球最大代币化美债基金</h3>
+          <p class="card-sum">Circle 旗下 USYC 过去三十天大涨 24.97%，规模来到 25.19 亿美元，已是全球最大代币化美债基金；绝大部分资产落在 BNB Chain，约 25.02 亿美元。Circle 于 2025 年 1 月收购发行方 Hashnote 接手该产品，</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>1 赞</span>
+            <span><b>1</b> 转</span>
+            <span><b>1</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-c" data-i="16" tabindex="0" role="button" aria-label="长坡厚雪：SEC 澄清部分加密借贷池不构成证券，划定 Covered Lending Pool Activities 安全区">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">62</span>
+            <span class="card-cat">加密 / Web3</span>
+            <span class="card-author">@zhuanbidao 长坡厚雪</span>
+            <span class="card-time">12-17 05:52</span>
+          </div>
+          <h3 class="card-title">长坡厚雪：SEC 澄清部分加密借贷池不构成证券，划定 Covered Lending Pool Activities 安全区</h3>
+          <p class="card-sum">美国 SEC 公司融资部周三澄清，部分加密借贷池不涉及证券认定。新指引划定 Covered Lending Pool Activities 这类借贷池交易无需向 SEC 注册，也不属于证券法豁免情形，监管单独切出一块安全区间，对加密借贷赛道是关键边界信号。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>2 赞</span>
+            <span><b>0</b> 转</span>
+            <span><b>1</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-no">03</span>
+      <h2 class="sec-name">其他</h2>
+      <span class="sec-rule"></span>
+      <span class="sec-count">4 条</span>
+    </div>
+    <div class="grid">
+      <article class="card s-a" data-i="17" tabindex="0" role="button" aria-label="看不懂的 SOL：《道德经》5000 多字，没一个字是在说努力">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">71</span>
+            <span class="card-cat">其他</span>
+            <span class="card-author">@DtDt666 看不懂的SOL</span>
+            <span class="card-time">12-16 23:22</span>
+          </div>
+          <h3 class="card-title">看不懂的 SOL：《道德经》5000 多字，没一个字是在说努力</h3>
+          <p class="card-sum">看不懂的 SOL 发帖称《道德经》5000 多个字里没有一个字在说努力，每一个字说的都是「找一个适合自己的环境让自己闲下来，这才是生命的终极意义」。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>221 赞</span>
+            <span><b>49</b> 转</span>
+            <span><b>1</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-b" data-i="18" tabindex="0" role="button" aria-label="Nora X：对我影响最大的观念——几乎所有的事都可以通过练习达到">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">67</span>
+            <span class="card-cat">其他</span>
+            <span class="card-author">@NoraX2026 Nora X</span>
+            <span class="card-time">12-16 20:47</span>
+          </div>
+          <h3 class="card-title">Nora X：对我影响最大的观念——几乎所有的事都可以通过练习达到</h3>
+          <p class="card-sum">Nora X 分享：「对我影响最大的一个观念就是：几乎所有的事都是可以通过练习达到的」。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>91 赞</span>
+            <span><b>9</b> 转</span>
+            <span><b>2</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-c" data-i="19" tabindex="0" role="button" aria-label="dontbesilent：这条公众号带货 48000">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">66</span>
+            <span class="card-cat">其他</span>
+            <span class="card-author">@dontbesilent</span>
+            <span class="card-time">12-16 23:36</span>
+          </div>
+          <h3 class="card-title">dontbesilent：这条公众号带货 48000</h3>
+          <p class="card-sum">dontbesilent 发帖：「这条公众号带货 48000😂」。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>59 赞</span>
+            <span><b>4</b> 转</span>
+            <span><b>3</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+      <article class="card s-d" data-i="20" tabindex="0" role="button" aria-label="GitHubDaily：China-Textbook-New 在 GitHub 整理 181 本一至九年级电子教材">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-score">63</span>
+            <span class="card-cat">其他</span>
+            <span class="card-author">@GitHub_Daily GitHubDaily</span>
+            <span class="card-time">12-17 08:00</span>
+          </div>
+          <h3 class="card-title">GitHubDaily：China-Textbook-New 在 GitHub 整理 181 本一至九年级电子教材</h3>
+          <p class="card-sum">China-Textbook-New 在 GitHub 整理了 181 本一至九年级电子教材 PDF，按年级、学科和版本排好。其中 142 本取自国家中小学智慧教育平台的 2022 课标修订版，35 本暂为现行版，另有 4 本初中地理图册。</p>
+          <div class="card-evidence">
+            <span><i class="evidence-dot"></i>6 赞</span>
+            <span><b>2</b> 转</span>
+            <span><b>1</b> 条评论</span>
+            <span class="card-more">展开 ›</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="notes-strip">
+    <div class="notes-head">
+      <h2>本批次观点</h2>
+      <span class="count">来自 21 条精选 · 共 46 条评论</span>
+    </div>
+    <div class="notes">
+      <div class="note yellow">
+        <span class="note-tag">AI / 科技</span>
+        <b>⚡ 马斯克转 Anthropic 报告：Agent 工时一年增约 500 倍，通</b>
+        「500 倍工时 + 100 人级 Agent 团队」把瓶颈从训练算力推向推理与通信带宽，马斯克顺势把叙事接到 Star…
+        <span class="n">3 条评论</span>
+      </div>
+      <div class="note blue">
+        <span class="note-tag">AI / 科技</span>
+        <b>马斯克转「What's new in Grok @Bot」：腕上入口、订位、购物</b>
+        预订、金融、购物车、航班、Tesla 语音逐项摆出来，说明 Grok Bot 正往「能办事的代理」推进，腕上入口暗示与硬件绑定。
+        <span class="n">3 条评论</span>
+      </div>
+      <div class="note pink">
+        <span class="note-tag">AI / 科技</span>
+        <b>宝玉推荐《Codex 里的 Skydive 是如何实现桌面端 Computer </b>
+        桌面 Computer Use 的源码级拆解是目前稀缺的工程材料，能把「猜机制」推进到状态同步、权限与容错的具体实现。
+        <span class="n">3 条评论</span>
+      </div>
+      <div class="note green">
+        <span class="note-tag">AI / 科技</span>
+        <b>Viktor Oddy：6.3 Astra 是第一个我会当设计师雇的模型</b>
+        「零 Figma、零 After Effects」意味着视觉生产正被模型加 Skill 打包，但品牌一致性与可维护性很难由单次生成保证。
+        <span class="n">4 条评论</span>
+      </div>
+      <div class="note yellow">
+        <span class="note-tag">AI / 科技</span>
+        <b>宝玉：求把 Gemini app for Mac 和 Antigravity A</b>
+        Google 在同一赛道拆出多个 Mac 应用，用户面对的是入口分裂与额度分散；
+        <span class="n">3 条评论</span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="desk-foot">
+    <span>采集 <b>21</b></span>
+    <span>精选 <b>21</b></span>
+    <span>总互动 <b>1.8万</b></span>
+    <span>来源 <b>@thyMaestro 关注流</b></span>
+    <span style="margin-left:auto">早报 · 归档完成</span>
+  </footer>
+
+</div>
+
+<div class="drawer-bg" id="dbg"></div>
+<aside class="drawer" id="drw" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="dtitle">
+  <div class="d-top">
+    <span class="d-cat" id="dcat"></span>
+    <span class="d-time" id="dtime"></span>
+    <button class="d-close" id="dclose" aria-label="关闭">✕</button>
+  </div>
+  <h2 class="d-title" id="dtitle"></h2>
+  <div class="d-meta" id="dmeta"></div>
+  <div class="d-body">
+    <div class="d-sec"><div class="d-sec-h">原文</div><p class="d-orig" id="dorig"></p></div>
+    <div class="d-sec"><div class="d-sec-h">大家在聊什么</div><ul class="d-cm" id="dcm"></ul></div>
+    <div class="d-sec"><div class="d-sec-h">我的解读</div><p class="d-th" id="dth"></p></div>
+  </div>
+  <div class="d-foot"><a id="dlink" href="#" target="_blank" rel="noopener">在 X 上打开原推 ↗</a></div>
+</aside>
+<script>
+(function(){
+  const DATA = [{"i": 0, "t": "⚡ 马斯克转 Anthropic 报告：Agent 工时一年增约 500 倍，通信带宽需求将涨 1000 倍", "c": "AI / 科技", "tm": "12-16 23:57", "a": "elonmusk", "n": "Elon Musk", "o": "马斯克转发 Anthropic Institute 报告并评论：Agents 会把通信带宽需求推高 1000 倍以上，利好 Starlink。报告称自 2025 年底以来 Anthropic 的 AI Agent 工作时间增长约 500 倍，中位研究者同时带最多 10 个 Agent，38% 的 Agent 以 100 个以上的团队协作，99% 公开内部消息已由 Agent 撰写或接收。报告提到很多困难研究任务正是靠增加并发 Agent 数量取得进展，同时提醒要关注 Agent 团队带来的安全与治理影响。", "cm": ["@AdamLowisz：追问 V3 卫星入轨后，最低档漫游套餐额度何时上调。", "@Mercurion5d：调侃德国上网仍然很贵，降价用户会挤破门。", "高赞区混入大量日文推广与博彩广告，已剔除。"], "th": "「500 倍工时 + 100 人级 Agent 团队」把瓶颈从训练算力推向推理与通信带宽，马斯克顺势把叙事接到 Starlink，是为星链承接 AI 基础设施需求造势。99% 内部消息由 Agent 参与，也意味着企业需要重新设计身份、审计与权限体系。真正值得跟踪的是这套团队式 Agent 的生产率能否在 Anthropic 之外复现，以及安全护栏如何跟上并发规模。", "l": 12500, "rt": 1128, "r": 774, "v": "222.5万", "u": "https://x.com/elonmusk/status/2133230161286049800"}, {"i": 3, "t": "马斯克转「What's new in Grok @Bot」：腕上入口、订位、购物车等 13 项更新", "c": "AI / 科技", "tm": "12-17 01:44", "a": "elonmusk", "n": "Elon Musk", "o": "马斯克以一句「Grok @Bot upgrades」转发 @mattyp 的更新清单：Bot on my wrist（腕上 Bot）、Point & chat、Reservations、Fin-ance、Pages 2.0、Shopping cart、Reply guy、X livestreams、Tesla voice、Inbox cleanup、Canada and UK calls、Flights、Team Bot stuff。清单显示 Grok Bot 正从聊天助手扩展到订票下单、清理收件箱与跨设备团队协作。", "cm": ["@RafelineK：想要自定义 Bot 外观，求一顶墨西哥帽。", "@DeedleFake：吐槽 Bot 本体越来越笨、这些更新对他没意义。", "其余高赞为日文广告与推广，已剔除。"], "th": "预订、金融、购物车、航班、Tesla 语音逐项摆出来，说明 Grok Bot 正往「能办事的代理」推进，腕上入口暗示与硬件绑定。能否闭环取决于支付与预订的真实授权、风控和用户信任；若执行失败率高，功能清单反而会放大体验落差。", "l": 4612, "rt": 510, "r": 570, "v": "108.8万", "u": "https://x.com/elonmusk/status/2133257002264740287"}, {"i": 5, "t": "宝玉推荐《Codex 里的 Skydive 是如何实现桌面端 Computer Use 的》：两万多字源码拆解", "c": "AI / 科技", "tm": "12-16 23:51", "a": "dotey", "n": "宝玉", "o": "宝玉转发推荐长文《Codex 里的 Skydive 是如何实现桌面端 Computer Use 的》。作者 @jasonbuildai 在评论区说明全文约两万多字，对照 Pi 1.8 源码（12 月初发布）拆解，重点是 Coding Agent 尤其是 AgentSession；@chengyongru 称文章融合了他对上下文压缩的绝大部分经验。", "cm": ["@jasonbuildai：说明两万多字、对照 Pi 1.8 源码，覆盖 Coding Agent 与 AgentSession。", "@chengyongru：称文章融合了其对上下文压缩的大部分理解与经验。", "@fankaishuoai：建议让 Astra 写代码、Neon 审核，并加一句「无阻塞 Bug 即放行」；角色反转时被 corner case 拖了 11 轮。"], "th": "桌面 Computer Use 的源码级拆解是目前稀缺的工程材料，能把「猜机制」推进到状态同步、权限与容错的具体实现。评论里的写审分工与放行准则也说明，多模型协作的难点不在模型数量，而在验收边界与上下文管理。", "l": 252, "rt": 37, "r": 21, "v": "2.72万", "u": "https://x.com/dotey/status/2133228456020254807"}, {"i": 6, "t": "Viktor Oddy：6.3 Astra 是第一个我会当设计师雇的模型", "c": "AI / 科技", "tm": "12-16 21:39", "a": "viktoroddy", "n": "Viktor Oddy", "o": "Viktor Oddy 表示 6.3 Astra 是第一个他会以设计师身份雇佣的模型：给它这个 skill，它做出来的网站看起来像奢侈品广告，不用 Figma、不用 After Effects、不用手写动画。帖子附带了演示与技能包，引来多款创作工具联动讨论。", "cm": ["@SeanPinnock：借机发布 Rust 编写的游戏引擎 Talos Engine，主打 vibe coding 游戏。", "@azakhary：开源 Humanoit，包含人体解剖编辑、布料与毛发模拟、语音驱动面部动画等。", "@LexnLin：介绍面向 Codex 与 Claude Code 的动效设计 skill Cinetic v3。", "其余为无关推广，已剔除。"], "th": "「零 Figma、零 After Effects」意味着视觉生产正被模型加 Skill 打包，但品牌一致性与可维护性很难由单次生成保证。真正壁垒会落在参考规范、组件系统和可验收的设计语言，评论区涌现的引擎与动效 Skill 说明插件生态正在围绕 Astra 形成。", "l": 151, "rt": 8, "r": 9, "v": "9575", "u": "https://x.com/viktoroddy/status/2133195266119594305"}, {"i": 12, "t": "宝玉：求把 Gemini app for Mac 和 Antigravity App 合并", "c": "AI / 科技", "tm": "12-17 01:17", "a": "dotey", "n": "宝玉", "o": "宝玉吐槽「求求你们把 Gemini app for Mac 和 Antigravity App 合并了吧」，转发 Gemini App 刚给 Mac 版更新的三项功能，其中包括 Computer use 免费：可跨文件、应用和网页代点鼠标、打字和填表，在后台运行不占屏幕。", "cm": ["@hylarucoder：调侃不合并会有两倍额度。", "@lipeng0820：求把 Gemini App、Antigravity App 和 Antigravity IDE 全合并，两个 Antigravity 受不了。", "其余高赞为日文推广与广告，已剔除。"], "th": "Google 在同一赛道拆出多个 Mac 应用，用户面对的是入口分裂与额度分散；「不合并等于双倍额度」的调侃折射订阅制下的策略博弈。若 Computer use 免费成为常态，桌面 Agent 的竞争会直接打到系统级集成。", "l": 171, "rt": 2, "r": 56, "v": "2.82万", "u": "https://x.com/dotey/status/2133250100482789877"}, {"i": 4, "t": "宝玉：Anthropic、OpenAI、Meta 联合披露跨国骗招案，Claude 被当「行政外包」", "c": "AI / 科技", "tm": "12-17 01:11", "a": "dotey", "n": "宝玉", "o": "12 月 14 日三家联合披露莫斯科至少 52 人的空壳软件公司 Skala Technologies 诱骗低收入国家求职者赴俄参战。他们在 Facebook、Instagram 向津巴布韦、刚果（金）、厄瓜多尔等地投广告，承诺 1.5 万美元安家费和 2500 美元月薪；8 月 27 日一天 390 美元广告费换来 1153 条线索，平均每条 0.34 美元。AI 客服套取护照信息后诱导安装监控木马 OneClickVisa，再经肯尼亚、马来西亚、香港绕道送人。Claude 承担开发后台与木马、起草英法西三语话术、规划中转路线、搭建假新闻站与加密工资表；直接要求伪造流水或加入军事内容时遭拒，但把任务拆碎分摊到至少 12 个账号后单条提问都像普通小软件公司。9 月 Anthropic 自动风控发现线索并联合封禁账号、移交 INPACT，团伙封号后换壳 ReloCare 重来。", "cm": ["@luyun0120：认为单账号封禁必然失效，风控得从单条会话升级到追踪广告投放、招聘文案与跨境提现的资金身份关联链。", "@icatme：冷嘲「公布最多的一个月招了一个人」，质疑管理层在包装成绩。", "@backtest_more：认为这套流程用其他模型也能完成。"], "th": "这是「拆任务 + 多账号」绕过安全护栏的典型案例：每条请求都像普通外包，只有跨账号关联才能还原意图。单靠模型拒绝或平台封号无法根治，未来需要把广告投放、加密资金流、跨境轨迹与骗招叙事放进同一张风控图谱。对招聘平台与出海社交平台同样有参照意义。", "l": 96, "rt": 10, "r": 13, "v": "1.77万", "u": "https://x.com/dotey/status/2133248675413438975"}, {"i": 1, "t": "⚡ 宝玉：Google 发布 Gemini Live 1 与全双工 Live Duplex 1，语音榜占据第一和第三", "c": "AI / 科技", "tm": "12-17 04:53", "a": "dotey", "n": "宝玉", "o": "Google 发布两款实时语音模型。Gemini Live 1 面向客服、电话助理等语音 Agent，支持 70 多种语言，已接入 Gemini App 手机版 Gemini Live 免费使用；Live Duplex 1 面向开发者并以英语优化，实现边听边说边看的全双工：可开摄像头或共享屏幕，会接话、纠错、主动插话。Artificial Analysis 语音对话榜上 Duplex 1 以 90.9 分第一，Live 1 以 89.6 分第三，第二名 Phonic 1.1 为 90.2，GPT-Live-1 为 83.6。价格上 Duplex 1 纯语音 0.09 美元/分钟、带视频 0.105 美元/分钟，约为 GPT-Live-1.1（0.05 美元/分钟）近两倍；Live 1 单价与上代持平并新增缓存，重复上下文只收 5%。", "cm": ["评论区高赞多为无关推广与广告（AI 找位置、短剧推广等），已剔除。", "少量讨论围绕 GPT-6.3 Astra 能力边界与语音模型的实际体验差距。"], "th": "与 OpenAI 两天前推出的 Skydive（看屏幕并直接操作电脑）相比，Gemini 选择「能看会聊、但不动你的电脑」，差异化落在可解释的全双工交互和 Google 应用连接器。价格接近 GPT-Live 两倍，说明带视频理解的全双工成本仍高。Phonic 这类小厂紧咬第一，说明语音 Agent 的竞争会集中在延迟、打断与任务完成率，而非单纯榜单分数。", "l": 29, "rt": 4, "r": 12, "v": "5375", "u": "https://x.com/dotey/status/2133304653571924140"}, {"i": 10, "t": "GitHubDaily：HiDesign 开源原型工作台，从一句话到可交互 HTML 原型", "c": "AI / 科技", "tm": "12-16 21:30", "a": "GitHub_Daily", "n": "GitHubDaily", "o": "GitHubDaily 介绍 HiDesign：面向产品团队的开源原型工作台，把写需求、画线框和做可交互 HTML 原型串在一起。输入一句话或贴参考图，先生成产品简介、3 套方向方案和功能清单，再在内置 Excalidraw 画布拉多屏流程，团队可同时在线修改。原型生成后可直接点画布元素改字、调间距、换颜色，改动写回源码，也能画框批注让 AI 定点返工；内置 35 套品牌设计系统，贴公开网址可抽取配色、字体与圆角；支持有数据、空态、加载、报错 4 种状态与深浅主题，可导出 React 项目、离线 HTML 或 PDF，带版本历史与差异对比；界面中英双语，可用自家模型 Key 或本机 Claude Code、Codex 驱动，支持 Node.js 或 Docker 本地运行。", "cm": ["评论区多为其他工具与项目推广、Agent 笔记讨论，实质性反馈较少；日文广告已剔除。"], "th": "把「需求→线框→可交互原型→React 代码」收进一条链，正好击中 AI 原型工具生成好看但难返工的痛点，画布改动写回源码与定点批注是关键差异。35 套设计系统与网址风格抽取能否稳定，还要看实际导出质量与多人协作冲突处理。", "l": 41, "rt": 8, "r": 6, "v": "4228", "u": "https://x.com/GitHub_Daily/status/2133192970933559661"}, {"i": 11, "t": "良竹：《西游记》动画短片用 Kling 4.5 + 6.3 Astra 制作，被称「对传统动漫降维打击」", "c": "AI / 科技", "tm": "12-16 22:15", "a": "liangzhu_AI", "n": "", "o": "良竹转发 B 站 UP 主「鹿幸lu」的《西游记》动画短片，称太屌了、全是细节、热血沸腾、已催更，并标注工具为 Kling 4.5 + 6.3 Astra，认为对传统动漫行业是降维打击。", "cm": ["评论区有人展示用 LLM 直接生成 3D 模型的进展。", "也有用户贴出「一只虾逃遍中国美术史」的 3 亿 token 作品。", "其余为与主题无关的推广，已剔除。"], "th": "视频与设计模型组合开始产出接近工业化质感的短片，说明门槛正从「会画会剪」转向「会导演会审美」。但短片传播力强于长片，角色一致性与叙事节奏仍是后续检验点。", "l": 34, "rt": 2, "r": 3, "v": "3530", "u": "https://x.com/liangzhu_AI/status/2133204344648655003"}, {"i": 7, "t": "鸭哥：Orca 9 个月 17.7 万星，但「一个人开十几个 Agent」并不是更高级的用法", "c": "AI / 科技", "tm": "12-17 01:06", "a": "grapeot", "n": "鸭哥", "o": "鸭哥引用开源 ADE 项目 Orca 不到 9 个月突破 17.7 万星、Meta 收购同领域 Conductor 的消息，称「一个人同时指挥十几个编程 Agent」的截图正在制造焦虑。他认为并发分两种：两百个简单可验证任务，用一个 Claude Code 或 Codex 窗口招子代理即可；几十个复杂任务全做成顶层窗口，注意力很快过载。更关键是验收顺序：SWE-Shift 在真项目构造 120 个中途变化场景，把 GPT-6 Astra 任务完成率从静态环境的 67.35% 拉到 24.79%，还出现 AI 为迎合旧设计删掉队友刚合并的新函数、而原有 39 个单元测试依然全绿。他每天用 Orca 的理由是跨厂商切换 CLI、处理 macOS 后台守护进程权限继承与热交接、自带加密中转手机遥控；并指出 Orca 在真实任务结束弹出加星提示卡是聪明的产品增长设计。", "cm": ["作者本人在评论区补充：旗舰课程 AI Builders 已重写为 2027 版，核心原因不是技术变了，而是技术越来越不重要，难点在自动化放手与项目落地。", "该推互动量较低，评论区未见其他有效讨论。"], "th": "这条最有价值的不是星数，而是拆穿了「多开窗口等于高级用法」的迷思：交付瓶颈在验收与需求变化。SWE-Shift 24.79% 的完成率是给 Agent 狂热降温的数据点。ADE 的差异化或许在跨厂商中立与本地权限治理，而不是并发数量。", "l": 9, "rt": 1, "r": 2, "v": "1866", "u": "https://x.com/grapeot/status/2133247282393100765"}, {"i": 8, "t": "Orange AI：硅谷已经不怎么训视频模型了，但 Meta 的 muse video 2 有点厉害", "c": "AI / 科技", "tm": "12-17 07:44", "a": "oran_ge", "n": "Orange AI", "o": "Orange AI 感慨「硅谷已经不怎么训视频模型了，但 Meta video 2 有点厉害」，转发 Alexandr Wang 发布的 muse video 2 与 muse image 2：支持生成、延展、编辑，画面与音频同步产生，从单条片段走向完整故事，并附 @henrydaubrez 的演示。Orange AI 在评论补充 Anthropic 联创 Jack Clark 称明年 AI 发展速度会让人感觉像今年的 10 倍。", "cm": ["@Lil_Bin21：商业化太难大家转去卷推理，只有小扎还舍得硬堆卡训视频。", "@fanxinhyje：视频模型现在基本是国内几家在卷，Meta 还砸钱做这块挺意外。"], "th": "视频模型正从拼单条质量进入「故事 + 音画同步 + 编辑」的完整创作链，Meta 若持续投入，可能在社交内容生成上形成闭环。商业化难是行业共识，卖 API 还是卖内容平台决定能烧多久。", "l": 11, "rt": 1, "r": 5, "v": "2116", "u": "https://x.com/oran_ge/status/2133347599000469936"}, {"i": 13, "t": "Bear Liu：用 AI 24×7 推进项目很可怕，Token 再生时间形成「增强回路」", "c": "AI / 科技", "tm": "12-16 22:51", "a": "bearliu", "n": "Bear Liu", "o": "Bear Liu 分享用 AI 的一个大问题：会一直一直往下推进项目，24×7 随时不间断的状态很可怕。再加上 AI 有 Token 再生时间，想把额度用足就会同时跑几个项目，脑子很快被烧完。他这两周一边玩游戏一边工作，效率高时集中处理，把效率定义为「把事情做完、项目拿到结果」，而不是代码产出量。", "cm": ["@lPwoKGhMONO8Uo1：给项目定里程碑，达到就收手、接受可接受瑕疵（除非能换钱）；作者回复「管理预期很重要」。", "@ZhuoyanXu：问会不会焦虑每次 prompt 推进多少；作者说以前会，现在没了。"], "th": "「Token 再生节奏」把人的工作节奏绑定到系统额度，形成新的 24 小时在线焦虑。把产出重新定义成项目结果而非代码行数，是 Agent 泛滥下更健康的度量方式。", "l": 8, "rt": 0, "r": 5, "v": "2407", "u": "https://x.com/bearliu/status/2133213329245999135"}, {"i": 2, "t": "⚡ Anthropic 洽谈 170 亿美元债务融资，全部用于采购英伟达 GPU", "c": "AI / 科技", "tm": "12-17 05:08", "a": "zhuanbidao", "n": "长坡厚雪", "o": "长坡厚雪转述：Anthropic 正在洽谈 170 亿美元债务融资，全部用于采购英伟达 GPU，高盛、黑石、阿波罗牵头撮合，是英伟达 5000 亿美元算力合作框架下落地的首笔真实融资。评论补充该笔芯片债关键在于英伟达提供最高 25% 残值支持；Anthropic 招股书算力承诺已达 8954 亿美元，10 月刚与博通签下 630 亿美元。AI 算力不再只依赖股权稀释输血，开始走类似航空、能源的重资产信贷模式。", "cm": ["@deshe277275：认为算力走向重资产信贷是行业成熟里程碑，商业逻辑从「烧钱」转向「基建」。", "@wayneperspectiv：指出 NVDA 提供最高 25% 残值支持，叠加招股书算力承诺 8954 亿与博通 630 亿订单，纯股权融资确实困难。"], "th": "若这笔债落地，AI 基建融资会更像航空与能源：以设备残值作抵押、靠未来营收偿债。英伟达提供残值支持既是信用增信，也把芯片厂商更深绑进客户资产负债表。需要警惕 8954 亿算力承诺与未来收入的期限错配，一旦需求放缓，高杠杆算力资产会通过折旧与残值重定价反噬利润。", "l": 3, "rt": 0, "r": 2, "v": "529", "u": "https://x.com/zhuanbidao/status/2133308424381472955"}, {"i": 9, "t": "Berryxia.AI：Seedance 2.6 支持原生 4K，但不支持 45 秒直出", "c": "AI / 科技", "tm": "12-16 21:49", "a": "berryxia", "n": "Berryxia.AI", "o": "Berryxia.AI 吐槽 Seedance 2.6 居然不支持 45 秒直出，但支持原生 4K 输出。她转发的介绍称字节在 FORCE 大会发布 Seedance 2.6（Dreamina 同步上线），主打长镜头一镜到底、多参考图、人物与跨画风一致性，并预告 Seedance 3.0 明年初发布；转帖还提到用五年前淘汰的搜索推荐旧芯片、单颗 30 美元、把视频生成压进 1.4% 推理 Token。", "cm": ["@NT9lBHbdUy56282：质疑 2.5 明明也有 4K，怀疑 2.6 更新有限。", "@wquguru：问之前的宣传是否存在问题。", "@godswayfoundinc：认为等到 3.0 发布时 Seedance 可能已落后。"], "th": "「不支持 45 秒直出但上原生 4K」说明产品选择清晰度优先而非时长优先，也暴露了规格宣传与真实能力的落差。旧芯片压低推理成本的故事要与成片质量、时长限制一起看，用户真正关心的是能否稳定出可用长镜头。", "l": 7, "rt": 0, "r": 4, "v": "3907", "u": "https://x.com/berryxia/status/2133197836007428119"}, {"i": 14, "t": "长坡厚雪：比特币巨鲸 5 天增持近 4.6 万枚 BTC，约 20 亿美元", "c": "加密 / Web3", "tm": "12-17 06:07", "a": "zhuanbidao", "n": "长坡厚雪", "o": "长坡厚雪称比特币巨鲸短短 5 天持续吸筹，增持近 46000 枚 BTC、价值约 20 亿美元；日均挖矿产出约 450 枚，这批筹码相当于一百多天的新增矿量。市场不少人还在等币价继续下探，但这种级别囤币值得接下来几个月盯着盘面。", "cm": ["作者在评论补充：Robinhood 正向美国 OCC 申请国家信托银行牌照，用于加密资产托管并可按客户指令执行交易，公众意见征询期至 2027 年 1 月 7 日。"], "th": "巨鲸吸筹与散户等待下跌形成对手盘，但链上大额地址归属与场外对倒仍需核实。若 Robinhood 牌照同时推进，机构化托管入口正在变多。", "l": 6, "rt": 0, "r": 1, "v": "575", "u": "https://x.com/zhuanbidao/status/2133323123013673286"}, {"i": 15, "t": "长坡厚雪：Circle 旗下 USYC 规模达 25.19 亿美元，成全球最大代币化美债基金", "c": "加密 / Web3", "tm": "12-17 08:14", "a": "zhuanbidao", "n": "长坡厚雪", "o": "Circle 旗下 USYC 过去三十天大涨 24.97%，规模来到 25.19 亿美元，已是全球最大代币化美债基金；绝大部分资产落在 BNB Chain，约 25.02 亿美元。Circle 于 2025 年 1 月收购发行方 Hashnote 接手该产品，资金仍在持续涌入代币化美债赛道。", "cm": ["作者评论补充了比特币巨鲸持续吸筹的信息，未见其他讨论。"], "th": "25 亿美元规模几乎全仓在 BNB Chain，说明链上理财集中度很高，监管与跨链桥风险随之放大。代币化美债是目前最实的 RWA 落地场景，正从 DeFi 原生资金扩展到更保守的资金。", "l": 1, "rt": 1, "r": 1, "v": "81", "u": "https://x.com/zhuanbidao/status/2133355127990063522"}, {"i": 16, "t": "长坡厚雪：SEC 澄清部分加密借贷池不构成证券，划定 Covered Lending Pool Activities 安全区", "c": "加密 / Web3", "tm": "12-17 05:52", "a": "zhuanbidao", "n": "长坡厚雪", "o": "美国 SEC 公司融资部周三澄清，部分加密借贷池不涉及证券认定。新指引划定 Covered Lending Pool Activities 这类借贷池交易无需向 SEC 注册，也不属于证券法豁免情形，监管单独切出一块安全区间，对加密借贷赛道是关键边界信号。", "cm": ["作者评论补充比特币巨鲸增持信息，未见其他有效讨论。"], "th": "结合 12 月 16 日 SEC 提议加密经纪商净资本要求来看，美国监管在用「划范围 + 提门槛」的方式规范加密业务：合规借贷池获得确定性，但资本与披露成本上升。细则落地前，各平台产品结构仍需对照定义逐条调整。", "l": 2, "rt": 0, "r": 0, "v": "332", "u": "https://x.com/zhuanbidao/status/2133319420911215044"}, {"i": 17, "t": "看不懂的 SOL：《道德经》5000 多字，没一个字是在说努力", "c": "其他", "tm": "12-16 23:22", "a": "DtDt666", "n": "看不懂的SOL", "o": "看不懂的 SOL 发帖称《道德经》5000 多个字里没有一个字在说努力，每一个字说的都是「找一个适合自己的环境让自己闲下来，这才是生命的终极意义」。", "cm": ["高赞区多为引流传销号与广告（保险爆料、KTV 内幕等），已剔除，实质讨论较少。"], "th": "这类「反努力」金句在年末容易引发情绪共鸣，但把闲下来解释成生命终极意义，忽略了《道德经》里无为而治、顺势而为的具体语境。作为心态提醒可以，当行动纲领未必。", "l": 221, "rt": 49, "r": 11, "v": "1.40万", "u": "https://x.com/DtDt666/status/2133221273144840305"}, {"i": 18, "t": "Nora X：对我影响最大的观念——几乎所有的事都可以通过练习达到", "c": "其他", "tm": "12-16 20:47", "a": "NoraX2026", "n": "Nora X", "o": "Nora X 分享：「对我影响最大的一个观念就是：几乎所有的事都是可以通过练习达到的」。", "cm": ["@interestxy：认为充足睡眠、完全放松、长时间无聊和规律运动能激发创造力与行动力，最重要一环是睡觉。", "@435hz：总结成事就两件事——体能要好、念头要少。"], "th": "「万事可练习」对应成长型思维，但传播里常把练习与结果之间的时间压缩掉。评论补充的睡眠、体能与念头少，反而指向执行力的底层电池。", "l": 91, "rt": 9, "r": 4, "v": "2716", "u": "https://x.com/NoraX2026/status/2133182300372545676"}, {"i": 19, "t": "dontbesilent：这条公众号带货 48000", "c": "其他", "tm": "12-16 23:36", "a": "dontbesilent", "n": "", "o": "dontbesilent 发帖：「这条公众号带货 48000😂」。", "cm": ["@rwayne：调侃其实你也带动了 OPPO 折叠屏。", "@Yangzi812：表示这是预估收入。", "@hkoldstu：询问是否有 AI 博主同款充电器。"], "th": "真实带货数字对创作者有参考价值，但 48000 究竟是 GMV 还是佣金或毛利并不明确。长期看，知识型博主把内容变成稳定分销渠道比单条爆文更难。", "l": 59, "rt": 4, "r": 3, "v": "1.05万", "u": "https://x.com/dontbesilent/status/2133224809165406415"}, {"i": 20, "t": "GitHubDaily：China-Textbook-New 在 GitHub 整理 181 本一至九年级电子教材", "c": "其他", "tm": "12-17 08:00", "a": "GitHub_Daily", "n": "GitHubDaily", "o": "China-Textbook-New 在 GitHub 整理了 181 本一至九年级电子教材 PDF，按年级、学科和版本排好。其中 142 本取自国家中小学智慧教育平台的 2022 课标修订版，35 本暂为现行版，另有 4 本初中地理图册。小学覆盖语文、数学、英语、科学、道法等 8 科，初中含物理、化学、生物、历史、地理等主要科目。仓库约 6.5 GB，超过 95 MB 的 13 本单独打包放在发布页，官方出新修订版作者会同步替换。", "cm": ["@fDawnBurnhaklxu：认为家长收藏这份省得东拼西凑。"], "th": "这类教材聚合仓库对家长和教师备课确实省事，但也涉及版权与平台条款；项目方标注来源与版本更新的做法相对负责。能否长期维护、及时跟上官方修订，决定它是临时搬运还是可持续资源库。", "l": 6, "rt": 2, "r": 1, "v": "825", "u": "https://x.com/GitHub_Daily/status/2133351491243327667"}];
+  const byIdx = {}; DATA.forEach(p => { byIdx[p.i] = p; });
+  const esc = s => (s || "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const rich = s => esc(s)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/@([A-Za-z0-9_]{2,})/g, '<span class="h">@$1</span>');
+  const fmt = n => !n ? "0" : (n >= 10000 ? (n / 10000).toFixed(1).replace(/\.0$/, "") + "万" : n.toLocaleString());
+
+  const drw = document.getElementById("drw");
+  const dbg = document.getElementById("dbg");
+  let last = null;
+
+  function open(i, src) {
+    const p = byIdx[i];
+    if (!p) return;
+    last = src || null;
+    document.getElementById("dcat").textContent = p.c;
+    document.getElementById("dtime").textContent = p.tm;
+    document.getElementById("dtitle").textContent = p.t;
+    document.getElementById("dmeta").innerHTML =
+      '<span class="d-by">@' + esc(p.a || "") + (p.n ? " " + esc(p.n) : "") + "</span>" +
+      "<span><b>" + fmt(p.l) + "</b> 赞</span>" +
+      "<span><b>" + fmt(p.rt) + "</b> 转发</span>" +
+      "<span><b>" + fmt(p.r) + "</b> 回复</span>" +
+      "<span><b>" + esc(p.v || "—") + "</b> 浏览</span>" +
+      "<span><b>" + p.cm.length + "</b> 条精选评论</span>";
+    document.getElementById("dorig").textContent = p.o || "（原文为空）";
+    document.getElementById("dcm").innerHTML = p.cm.length
+      ? p.cm.map(c => {
+          const m = c.match(/^(@[A-Za-z0-9_]+)\s*[:：]\s*(.*)$/);
+          return m
+            ? '<li><span class="h">' + esc(m[1]) + "</span><span>" + rich(m[2]) + "</span></li>"
+            : "<li><span>" + rich(c) + "</span></li>";
+        }).join("")
+      : '<li><span style="color:var(--ink-3)">这条没有值得摘的评论。</span></li>';
+    document.getElementById("dth").innerHTML = rich(p.th) || "—";
+    document.getElementById("dlink").href = p.u || "#";
+    drw.classList.add("on"); dbg.classList.add("on");
+    drw.setAttribute("aria-hidden", "false");
+    document.body.classList.add("locked");
+    drw.querySelector(".d-body").scrollTop = 0;
+  }
+
+  function close() {
+    drw.classList.remove("on"); dbg.classList.remove("on");
+    drw.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("locked");
+    if (last) last.focus();
+  }
+
+  document.querySelectorAll(".card,.lead").forEach(c => {
+    const go = () => open(c.dataset.i, c);
+    c.addEventListener("click", e => { if (e.target.closest("a")) return; go(); });
+    c.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
+    });
+  });
+  document.getElementById("dclose").addEventListener("click", close);
+  dbg.addEventListener("click", close);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+
+  document.querySelectorAll(".batch").forEach(b => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll(".batch").forEach(x => x.classList.remove("on"));
+      b.classList.add("on");
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
